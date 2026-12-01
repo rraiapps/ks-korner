@@ -551,6 +551,7 @@ const GUIDES = [
   { id:"rounding-decimals", subject:"Math", emoji:"🎯", color:"var(--c1)", title:"Rounding Decimals", desc:"" },
   { id:"matter", subject:"Science", emoji:"🧪", color:"var(--c3)", title:"Matter", desc:"" },
   { id:"properties-of-matter", subject:"Science", emoji:"⚡", color:"var(--c2)", title:"Properties of Matter", desc:"" },
+  { id:"changes-in-matter", subject:"Science", emoji:"⚗️", color:"var(--c2)", title:"Changes in Matter", desc:"" },
 ];
 const SUBJECT_EMOJI = {"Reading & Writing":"📖","Math":"➗","Science":"🔬","Social Studies":"🌎"};
 
@@ -1980,6 +1981,107 @@ makeGuide({id:"rounding-decimals",prefix:"rnd",color:"#ff7a59",h1:`Rounding <spa
     const o=shuffle([...new Set(cands)].filter(x=>x!==undefined).slice(0,4));return {p:`Round <b>${p.V}</b> to the nearest <b>${p.name}</b>.`,opts:o,ans:o.indexOf(p.R),why:p.why}}),
   match:L=>{const out=[],seen=new Set();let g=0;const lv=L==='4'?'2':L;while(out.length<6&&g++<300){const p=problem(lv);if(!seen.has(p.R)&&!out.some(x=>x[0]===p.V)){seen.add(p.R);out.push([p.V,p.R])}}return out},
   matchPrompt:"Tap a number, then tap what it rounds to (same place as your level)!",superstar:"WOW! Rounding rock star! 🏆"});
+})();
+
+/* =====================================================================
+   GUIDE: CHANGES IN MATTER (Science) — conservation of matter, physical
+   vs chemical changes, moving particles, investigations & units
+   ===================================================================== */
+(function(){
+const T=[
+ {n:"Air Is Matter",e:"🎈",c:"#2d9cdb",facts:[`Air ${KW("takes up space")} and ${KW("has weight")}, so it IS matter.`,`Air is made of ${KW("tiny particles")} that are ${KW("too small to see")} with our eyes.`,`Proof: pumping air into a flat soccer ball makes it round, and waving an open bag fills it up like a pillow.`],t:"You can't see air, but it's still matter!"},
+ {n:"Matter Is Conserved",e:"⚖️",c:"#7c5cff",facts:[`Matter ${KW("can't appear or disappear")} — the total weight ${KW("stays the same")}.`,`${KW("Melting:")} 180 g of frozen coconut oil in a sealed jar still weighs ${KW("180 g")} after it melts.`,`${KW("Dissolving:")} 120 mL of water + 3 drops of dye weighs about ${KW("120.3 grams")} — the dye is still there!`],t:"Changing shape or state never changes the total weight!"},
+ {n:"Sealed-Box Burning Math",e:"🔥",c:"#ff7a59",facts:[`When something burns in a ${KW("sealed box")}, nothing escapes.`,`${KW("Start weight = charred piece + ash")}`,`So: ${KW("Ash = start weight − charred piece")}`,`Cardboard: 40 g − 26 g = ${KW("14 g")} of ash. Pinecone: 32 g − 19 g = ${KW("13 g")} of ash.`],t:"Start − charred = ash!"},
+ {n:"Evaporation Math",e:"♨️",c:"#ff4f8b",facts:[`When water is heated, some turns into ${KW("water vapor")} (a gas).`,`${KW("Water left + water vapor = the starting amount")}, every time!`,`250 g of water: after 6 min, ${KW("226 g")} water + ${KW("24 g")} vapor = 250 g.`,`Look for the ${KW("pattern")}: the same amount evaporates each time step.`],t:"Water + vapor always equals the start!"},
+ {n:"Mixing Adds Up",e:"🥤",c:"#1fb58f",facts:[`Mix two liquids and the amounts ${KW("add together")}.`,`16 mL lemon juice + 8 mL honey = ${KW("24 mL")} of glaze.`,`18 mL apple juice + 6 mL cranberry juice = ${KW("24 mL")} of punch.`,`On a bar graph, the mixture's bar is as tall as the two bars ${KW("stacked")} together.`],t:"Part + part = whole!"},
+ {n:"Physical Changes",e:"🧊",c:"#2d9cdb",facts:[`A ${KW("physical change")} changes how matter ${KW("looks")}, but ${KW("no new substance")} forms.`,`Examples: ${KW("melting, freezing, evaporating, dissolving")}, cutting, tearing.`,`Salt or baking soda dissolved in water, then dried out → the ${KW("same white powder")} is left. Zero new substances!`],t:"Physical change = same stuff, new look!"},
+ {n:"Chemical Changes",e:"🧪",c:"#9b59b6",facts:[`A ${KW("chemical change")} makes a ${KW("NEW substance")}.`,`Clues: ${KW("fizzing / gas bubbles")}, ${KW("color change")} (like rust), ${KW("temperature change")}, a new smell, or burning.`,`Examples: baking soda + vinegar, chalk + lemon juice, yeast + sugar water, steel wool + vinegar (rust), burning.`],t:"Fizz, color, heat or burn = something new!"},
+ {n:"More Stuff, More Gas",e:"🎈",c:"#ffb400",facts:[`In a fizzing reaction, adding ${KW("more")} of an ingredient makes ${KW("more gas")}.`,`3 g of chalk → glove stays limp. 12 g → glove ${KW("inflates completely")}.`,`More yeast in sugar water → more gas → the balloon ${KW("inflates")} more.`],t:"More ingredient = more gas = bigger balloon!"},
+ {n:"Particles Are Always Moving",e:"🌀",c:"#1fb58f",facts:[`All matter is made of particles that are ${KW("always moving")} — even in still water.`,`Drops of food coloring ${KW("spread out on their own")} without stirring. By the next morning, the color is ${KW("mixed evenly")}.`,`${KW("Warmer")} particles move ${KW("faster")}, so things spread faster when it's warm.`],t:"Particles never stop moving!"},
+ {n:"Why Sealed Bags Puff Up",e:"☀️",c:"#ff7a59",facts:[`In the warm sun, the air particles inside a sealed bag or bottle ${KW("heat up")}, ${KW("move faster")} and ${KW("push outward")}.`,`That's ${KW("because")} gas particles spread apart when they get warm.`,`${KW("If")} you open it, ${KW("then")} the air rushes out and it shrinks back.`,`${KW("Although")} it's only half full of pretzels (or water), the air fills ${KW("all the empty space")}.`],t:"Warm gas spreads out and pushes!"},
+ {n:"Lab Steps in Order",e:"🔬",c:"#7c5cff",facts:[`1. Make a ${KW("hypothesis")} (a smart prediction).`,`2. ${KW("Measure")} the liquid into the cups.`,`3. ${KW("Stir in")} or add the solids.`,`4. ${KW("Observe")} for bubbling or changes.`,`5. ${KW("Record")} the final results.`],t:"Predict → measure → mix → observe → record!"},
+ {n:"Reliable Data",e:"📊",c:"#d4a017",facts:[`${KW("Reliable")} data makes sense and follows a ${KW("steady pattern")}.`,`22 °C → 24 °C → 26 °C rises steadily ✅`,`22 °C → 14 °C → 27 °C jumps around ❌ — probably a mistake!`,`Pick the conclusion that the ${KW("data actually shows")}.`],t:"Steady pattern = trustworthy data!"},
+ {n:"Pick the Right Unit",e:"📏",c:"#8b5a2b",facts:[`${KW("Weight / mass")} → ${KW("grams (g)")}, kilograms (kg) for big things, milligrams (mg) for tiny things.`,`${KW("Volume")} (how much liquid) → ${KW("milliliters (mL)")} or liters (L).`,`A small beaker of water and dye weighs about 150 ${KW("grams")} — not mL (that's volume) and not kg (way too heavy)!`],t:"Weight = grams. Liquid amount = mL!"}
+];
+const V=[["Matter","Anything that has weight (mass) and takes up space."],["Particles","Tiny pieces of matter, too small to see."],["Conservation of matter","Matter is never created or destroyed — total weight stays the same."],["Physical change","A change in shape, size or state — no new substance forms."],["Chemical change","A change that makes a new substance (fizzing, rust, burning)."],["Evaporation","When a liquid turns into a gas, like water into water vapor."],["Water vapor","Water in the gas state."],["Dissolve","Mix into a liquid so evenly you can't see it anymore."],["Hypothesis","A smart prediction you can test."],["Reliable","Data you can trust because it makes sense and follows a pattern."],["Gram (g)","A unit for measuring weight/mass."],["Milliliter (mL)","A unit for measuring volume (liquid amount)."]];
+const F=[
+ [0,"Is air matter?","Yes!","It takes up space and has weight."],
+ [0,"Why can't we see air?","Its particles are too small","Tiny particles are still matter."],
+ [1,"180 g of ice melts in a sealed jar. How much does the water weigh?","180 g","Melting doesn't change weight."],
+ [1,"310 mg of ice and water in a sealed cup. After melting?","310 mg","Matter is conserved!"],
+ [2,"40 g of cardboard burns in a sealed box. The charred piece is 26 g. Ash?","14 g","40 − 26 = 14"],
+ [3,"250 g of water: 238 g left. How much water vapor?","12 g","238 + 12 = 250"],
+ [4,"16 mL lemon juice + 8 mL honey = ?","24 mL","Mixing adds up."],
+ [5,"Is dissolving salt in water a physical or chemical change?","Physical","No new substance — the salt is still there."],
+ [5,"Salt water evaporates. How many new substances formed?","Zero","The white crystals are the same salt."],
+ [6,"Baking soda fizzes in vinegar. What kind of change?","Chemical","Gas bubbles mean a new substance formed."],
+ [6,"Name 3 clues of a chemical change.","Fizzing, color change, temperature change","Also burning or a new smell."],
+ [7,"More chalk in lemon juice made the glove inflate more. Why?","More gas formed","More ingredient → more gas."],
+ [8,"Food coloring spreads in still water. What does that prove?","Particles move on their own","No stirring needed!"],
+ [9,"Why does a sealed bag puff up in the sun?","Warm air particles spread out and push","Gas expands when heated."],
+ [9,"What happens if you open the puffed-up bag?","The air rushes out","Then the bag shrinks back."],
+ [10,"What is the FIRST step of an investigation?","Make a hypothesis","A smart prediction."],
+ [10,"What is the LAST step of an investigation?","Record the results","Write it in your data table or notebook."],
+ [11,"Temperature goes 22 → 14 → 27 °C. Reliable?","No","It jumps around — not a steady pattern."],
+ [12,"What unit measures weight: grams or milliliters?","Grams","Milliliters measure volume."]
+];
+const Q=[
+ ["A bag puffs up after being waved through the air. What does this show?","Air is made of tiny particles too small to see.","Air has no mass.","Air is not matter.","Air is made of giant invisible particles.","Air takes up space, so it's matter."],
+ ["180 g of frozen coconut oil melts in a sealed jar. How much does it weigh now?","180 grams","slightly less than 180 grams","twice as much","slightly more than 180 grams","Melting is a physical change — weight stays the same."],
+ ["Baking soda dissolves in water, then the water evaporates and white powder is left. What happened?","No new substances were formed.","One new substance was formed.","Two new substances were formed.","Many new substances were formed.","Dissolving and evaporating are physical changes."],
+ ["More crushed chalk added to lemon juice made the glove inflate more. Which conclusion fits?","More chalk made a larger volume of gas.","More lemon juice made a solid.","The chalk had no effect.","It turned a chemical change into a physical change.","Look at what the data shows: more chalk → more gas."],
+ ["Which student's data is more reliable? Lucas: 25 → 34 → 20 °C. Zara: 25 → 23 → 21 °C.","Zara's, because her temperature changed steadily.","Lucas's, because his changed more degrees.","Zara's, because her ending temperature was higher.","Lucas's, because his rose and dropped sharply.","Reliable data follows a steady pattern."],
+ ["16 mL of lemon juice is mixed with 8 mL of honey. How much glaze?","24 mL","8 mL","16 mL","128 mL","Mixing adds up: 16 + 8 = 24."],
+ ["40 g of cardboard burns in a sealed chamber. The charred piece weighs 26 g. How much does the ash weigh?","14 g","66 g","40 g","26 g","Ash = 40 − 26 = 14 g."],
+ ["250 g of water is heated. After 9 minutes, 214 g of water is left. How much is water vapor?","36 g","214 g","250 g","464 g","Water + vapor = 250, so 250 − 214 = 36 g."],
+ ["Which is a chemical change?","steel wool rusting in vinegar","ice melting","sugar dissolving","water evaporating","Rust is a new substance."],
+ ["Which is a physical change?","salt dissolving in water","wood burning","baking soda fizzing in vinegar","yeast making gas","No new substance forms when salt dissolves."],
+ ["Which is a clue that a chemical change happened?","gas bubbles and fizzing","the object got smaller","it was cut in half","it melted","Fizzing means a new gas was made."],
+ ["Red food coloring spreads through still water overnight. What does this show?","Particles are always moving on their own.","Water particles are frozen in place.","Food coloring is not matter.","Someone stirred the water.","Particles move even when water looks still."],
+ ["A sealed bag of pretzels puffs up in the warm sun because ____.","the air particles inside heat up and spread out","the pretzels got bigger","air disappears in the sun","the bag turned into a gas","Warm gas particles move faster and push outward."],
+ ["If Nora tears open the puffed-up bag, then ____.","the air rushes out and the bag shrinks","the bag gets bigger","the pretzels melt","nothing happens","The trapped air escapes."],
+ ["Although the bottle is only half full of water, it seems full because ____.","air fills all the empty space","the water expanded to the top","there is nothing in the top half","plastic is a gas","Gases spread out to fill their container."],
+ ["What is the FIRST step in an investigation?","make a hypothesis","record results","observe for bubbling","stir in the solid","Predict first, then test."],
+ ["What is the LAST step in an investigation?","record the final results","make a hypothesis","measure the water","stir in the powder","Always record what you found."],
+ ["Which unit is best for the weight of a small beaker of water and dye?","grams","milliliters","liters","kilograms","Weight → grams. mL and L measure volume."],
+ ["Which unit measures volume (how much liquid)?","milliliters","grams","kilograms","milligrams","Volume → mL or L."],
+ ["120 mL of water and 3 drops of food coloring most likely weigh ____.","120.3 grams","120.3 liters","120.3 milliliters","120.3 kilograms","1 mL of water weighs about 1 gram."],
+ ["More yeast added to warm sugar water makes ____.","more gas, so the balloon inflates more","less gas","a solid that sinks","the balloon disappear","More ingredient → more gas."],
+ ["Which tells you matter is conserved?","Total weight stays the same before and after a change.","Things get lighter when they melt.","Gas has no weight.","Burning makes matter disappear.","Matter can't appear or disappear."]
+];
+const SORT=[["ice melting","physical"],["sugar dissolving in water","physical"],["water evaporating","physical"],["tearing paper","physical"],["juice freezing into a popsicle","physical"],["chopping wood","physical"],["cardboard burning","chemical"],["baking soda fizzing in vinegar","chemical"],["steel wool rusting","chemical"],["yeast making gas in sugar water","chemical"],["chalk fizzing in lemon juice","chemical"],["an antacid tablet fizzing in water","chemical"],["baking a cake","chemical"]];
+// generated conservation problems (exact whole numbers)
+function cons(L){
+  const lv=L==='4'?pick(['1','2','3']):L;
+  if(lv==='1'){const t=rnd(1,3);
+    if(t===1){const g=rnd(5,40)*10,u=pick(['grams','milligrams']);return {q:`${g} ${u} of ice melts in a sealed cup. How many ${u} does it weigh after melting?`,a:g,why:'Melting doesn’t change the weight. Matter is conserved!'}}
+    if(t===2){const a=rnd(4,20)*2,b=rnd(2,10)*2;return {q:`${a} mL of one juice is mixed with ${b} mL of another. How many mL in all?`,a:a+b,why:`${a} + ${b} = ${a+b} mL`}}
+    const w=rnd(5,20)*10,s=rnd(5,30);return {q:`${w} g of water + ${s} g of salt are stirred until the salt dissolves. Total weight in grams?`,a:w+s,why:`The salt is still there! ${w} + ${s} = ${w+s} g`};
+  }
+  if(lv==='2'){const start=rnd(20,60),ch=rnd(8,start-5),item=pick(['cardboard','a pinecone','a wooden block','a paper towel']);
+    if(Math.random()<.7)return {q:`${item[0].toUpperCase()+item.slice(1)} weighs ${start} g. It burns in a sealed box. The charred piece weighs ${ch} g. How many grams of ash?`,a:start-ch,why:`Start − charred = ash: ${start} − ${ch} = ${start-ch} g`};
+    return {q:`In a sealed box, ${item} burns into a ${ch} g charred piece and ${start-ch} g of ash. What did it weigh before burning?`,a:start,why:`Charred + ash = start: ${ch} + ${start-ch} = ${start} g`};
+  }
+  const total=pick([200,240,250,300,360,400]),step=pick([2,3,4,5]),per=pick([5,10,12,15,20]),k=rnd(1,4),left=total-k*per,vap=k*per;
+  return Math.random()<.5
+    ?{q:`${total} g of water is heated. Every ${step} minutes, ${per} g turns into water vapor. How much <b>water is left</b> after ${k*step} minutes?`,a:left,why:`${k} × ${per} = ${vap} g of vapor. ${total} − ${vap} = ${left} g left.`}
+    :{q:`${total} g of water is heated. Every ${step} minutes, ${per} g turns into water vapor. How much <b>water vapor</b> after ${k*step} minutes?`,a:vap,why:`${k} × ${per} = ${vap} g. Check: ${left} + ${vap} = ${total}.`};
+}
+function quiz(L){
+  const base=staticQuiz(Q,6);
+  const s=shuffle(SORT).slice(0,2).map(([it,a])=>{const o=['physical change','chemical change','not a change','matter disappeared'];const ans=a+' change';return {p:`Is <b>${it}</b> a physical or chemical change?`,opts:o,ans:o.indexOf(ans),why:a==='physical'?'No new substance forms.':'A new substance forms.'}});
+  const c=[0,1].map(()=>{const p=cons(L||'4');const o=shuffle([...new Set([p.a,p.a+rnd(1,5)*2,Math.abs(p.a-rnd(1,5)*2)||p.a+11,p.a+10,p.a*2])].filter(x=>x>0).slice(0,4));return {p:p.q,opts:o.map(String),ans:o.indexOf(p.a),why:p.why}});
+  return shuffle([...base,...s,...c]);
+}
+const M=[["Physical change","no new substance forms"],["Chemical change","a new substance forms"],["Evaporation","liquid turns into a gas"],["Conservation of matter","total weight stays the same"],["Hypothesis","a smart prediction"],["Grams","measure weight"],["Milliliters","measure volume"],["Particles","tiny pieces too small to see"],["Reliable data","follows a steady pattern"],["Rusting","a chemical change with a color change"],["Dissolving","a physical change"]];
+makeGuide({id:"changes-in-matter",prefix:"chg",color:"#7c5cff",h1:`Changes in <span style="color:#7c5cff">Matter</span> ⚗️`,sub:"Conservation of matter, physical vs. chemical changes, moving particles and lab skills.",
+  intro:"Read the cards, then try the <b>Practice Sheet</b> for the weight math — new problems every time! 🚀",
+  cards:T,vocab:V,
+  levels:[['1','⭐ Melting & Mixing','like 16 mL + 8 mL'],['2','⭐⭐ Sealed-Box Burning','like 40 g − 26 g'],['3','⭐⭐⭐ Evaporation Tables','water + vapor'],['4','🔀 Mix It Up','all three']],
+  practice:{tip:"✏️ Type just the number, then tap <b>Check My Answers</b>. Remember: matter is conserved — the total never changes!",
+    rows:L=>Array.from({length:12},()=>{const p=cons(L);return {q:p.q,inputmode:'numeric',placeholder:'Number',check:v=>v.replace(/[^\d.]/g,'')===String(p.a),answer:p.a,why:p.why}})},
+  flash:()=>staticFlash(F,T),quiz,
+  match:()=>shuffle(M).slice(0,6),matchPrompt:"Tap a science word, then tap what it means!",superstar:"WOW! Super Scientist! 🏆"});
 })();
 
 /* =====================================================================
