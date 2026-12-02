@@ -547,6 +547,7 @@ const GUIDES = [
   { id:"multiplication", subject:"Math", emoji:"✖️", color:"var(--c1)", title:"Multiplication Facts", desc:"" },
   { id:"comparing-decimals", subject:"Math", emoji:"🐊", color:"var(--c6)", title:"Comparing Decimals", desc:"" },
   { id:"decimals-fractions", subject:"Math", emoji:"🍕", color:"var(--c3)", title:"Decimals and Fractions", desc:"" },
+  { id:"equivalent-fractions", subject:"Math", emoji:"🏗️", color:"var(--c3)", title:"Equivalent Fractions", desc:"" },
   { id:"powers-of-10", subject:"Math", emoji:"🚀", color:"var(--c2)", title:"Powers of 10", desc:"" },
   { id:"rounding-decimals", subject:"Math", emoji:"🎯", color:"var(--c1)", title:"Rounding Decimals", desc:"" },
   { id:"matter", subject:"Science", emoji:"🧪", color:"var(--c3)", title:"Matter", desc:"" },
@@ -2092,6 +2093,67 @@ makeGuide({id:"changes-in-matter",prefix:"chg",color:"#7c5cff",h1:`Changes in <s
     rows:L=>Array.from({length:12},()=>{const p=cons(L);return {q:p.q,inputmode:'numeric',placeholder:'Number',check:v=>v.replace(/[^\d.]/g,'')===String(p.a),answer:p.a,why:p.why}})},
   flash:()=>staticFlash(F,T),quiz,
   match:()=>shuffle(M).slice(0,6),matchPrompt:"Tap a science word, then tap what it means!",superstar:"WOW! Super Scientist! 🏆"});
+})();
+
+/* =====================================================================
+   GUIDE: EQUIVALENT FRACTIONS (Math) — equivalent fractions, least common
+   denominator, rewriting pairs, adding/subtracting unlike denominators
+   ===================================================================== */
+(function(){
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+const F=(n,d)=>fracH(n,d);
+const parseF=s=>{s=String(s).trim().replace(/\s+/g,' ');let m;
+  if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return +m[3]?[+m[1]*+m[3]+ +m[2],+m[3]]:null;
+  if(m=s.match(/^(\d+)\/(\d+)$/))return +m[2]?[+m[1],+m[2]]:null;
+  if(m=s.match(/^(\d+)$/))return [+m[1],1];return null};
+const sameVal=(s,n,d)=>{const p=parseF(s);return !!p&&p[0]*d===n*p[1]};
+const simp=(n,d)=>{const g=gcd(n,d);return [n/g,d/g]};
+const show=(n,d)=>{const [a,b]=simp(n,d);return b===1?String(a):`${a}/${b}`};
+const DENS=[2,3,4,5,6,8,9,10,12];
+function pair(maxL=24){let a,b,L;do{a=pick(DENS);b=pick(DENS);L=lcm(a,b)}while(a===b||L>maxL);
+  const n1=rnd(1,a-1),n2=rnd(1,b-1);return {n1,a,n2,b,L,m1:L/a,m2:L/b}}
+function problem(L){
+  const lv=L==='5'?pick(['1','2','3','4']):L;
+  if(lv==='1'){const d=pick(DENS),n=rnd(1,d-1),k=rnd(2,5);
+    return Math.random()<.5?{q:`${F(n,d)} = ${F('?',d*k)}`,a:String(n*k),num:true,why:`${d} × ${k} = ${d*k}, so multiply the top by ${k} too: ${n} × ${k} = ${n*k}.`}
+                          :{q:`${F(n*k,d*k)} = ${F('?',d)}`,a:String(n),num:true,why:`Divide the top and bottom by ${k}.`}}
+  if(lv==='2'){const p=pair();return {q:`Least common denominator of ${F(p.n1,p.a)} and ${F(p.n2,p.b)}?`,a:String(p.L),num:true,why:`Count by ${p.a}s and ${p.b}s — the first number in both lists is ${p.L}.`}}
+  if(lv==='3'){const p=pair(),first=Math.random()<.5;
+    return {q:`Rewrite with denominator ${p.L}: ${first?`<b>${F(p.n1,p.a)}</b> and ${F(p.n2,p.b)}`:`${F(p.n1,p.a)} and <b>${F(p.n2,p.b)}</b>`} → <b>?</b>/${p.L} for the <b>${first?'first':'second'}</b> fraction`,
+      a:String(first?p.n1*p.m1:p.n2*p.m2),num:true,why:first?`${p.a} × ${p.m1} = ${p.L}, so ${p.n1} × ${p.m1} = ${p.n1*p.m1}.`:`${p.b} × ${p.m2} = ${p.L}, so ${p.n2} × ${p.m2} = ${p.n2*p.m2}.`}}
+  // lv 4: add or subtract (keep answers between 0 and 1)
+  let p,sub,n;do{p=pair();sub=Math.random()<.4;n=sub?p.n1*p.m1-p.n2*p.m2:p.n1*p.m1+p.n2*p.m2}while(n<=0||n>=p.L);
+  return {q:`${F(p.n1,p.a)} ${sub?'−':'+'} ${F(p.n2,p.b)} = ?`,a:show(n,p.L),frac:[n,p.L],why:`${F(p.n1*p.m1,p.L)} ${sub?'−':'+'} ${F(p.n2*p.m2,p.L)} = ${F(n,p.L)}${gcd(n,p.L)>1?` = ${F(...simp(n,p.L))} in lowest terms`:''}`}
+}
+const ansH=pr=>pr.frac?F(...simp(...pr.frac)):pr.a;
+const T=[
+ {n:"What Equivalent Means",e:"🍕",c:"#ff7a59",html:`<ul class="facts"><li>${KW("Equivalent fractions")} name the ${KW("same amount")}, even though the numbers are different.</li><li>${F(1,2)} = ${F(2,4)} = ${F(4,8)} — same amount of pizza!</li></ul>`,t:"Different numbers, same amount!"},
+ {n:"Multiply Top AND Bottom",e:"✖️",c:"#7c5cff",html:`<ul class="facts"><li>To make an equivalent fraction, multiply the ${KW("top and bottom by the same number")}.</li><li>${F(2,3)} × ${F(4,4)} = ${KW(F(8,12))}</li><li>Whatever you do to the bottom, ${KW("do to the top")}!</li></ul>`,t:"Same number on top and bottom!"},
+ {n:"Least Common Denominator",e:"🔍",c:"#2d9cdb",html:`<ul class="facts"><li>The ${KW("least common denominator")} (LCD) is the ${KW("smallest number")} both bottoms can multiply into.</li><li>For 3 and 4: count by 3s (3, 6, 9, ${KW("12")}) and by 4s (4, 8, ${KW("12")}). LCD = ${KW("12")}.</li><li>Shortcut: if one bottom fits into the other (4 and 8), the ${KW("bigger one")} is the LCD.</li></ul>`,t:"Count by both — first match wins!"},
+ {n:"Rewrite Both Fractions",e:"🏗️",c:"#1fb58f",html:`<ul class="facts"><li>1. Find the LCD.</li><li>2. Ask: “What do I multiply each bottom by to get the LCD?”</li><li>3. Multiply the top by that same number.</li><li>${F(3,4)} and ${F(2,5)} → LCD 20 → ${KW(F(15,20))} and ${KW(F(8,20))}</li></ul>`,t:"Find the LCD, then build both!"},
+ {n:"Adding & Subtracting",e:"➕",c:"#ffb400",html:`<ul class="facts"><li>You can only add or subtract when the pieces are the ${KW("same size")} (same bottom).</li><li>${F(2,3)} + ${F(1,4)} = ${F(8,12)} + ${F(3,12)} = ${KW(F(11,12))}</li><li>Add or subtract the ${KW("tops only")} — the bottom stays the same!</li></ul>`,t:"Same bottoms first, then add the tops!"},
+ {n:"Simplify!",e:"✨",c:"#ff4f8b",html:`<ul class="facts"><li>${KW("Simplify")} means writing a fraction in ${KW("lowest terms")}.</li><li>Divide top and bottom by the ${KW("biggest number")} that goes into both.</li><li>${F(6,8)} → ÷ 2 → ${KW(F(3,4))}</li></ul>`,t:"Lowest terms = simplest!"}
+];
+const V=[["Numerator","The top number of a fraction."],["Denominator","The bottom number — how many equal pieces."],["Equivalent fractions","Fractions that name the same amount, like 1/2 and 2/4."],["Least common denominator","The smallest number both denominators go into evenly."],["Multiple","What you get counting by a number (multiples of 4: 4, 8, 12…)."],["Simplify","Write a fraction in lowest terms."]];
+const LV=[['1','⭐ Equivalent Fractions','like 2/3 = ?/12'],['2','⭐⭐ Find the LCD','like 3 and 4 → 12'],['3','⭐⭐⭐ Rewrite Both','like 3/4 → 15/20'],['4','⭐⭐⭐⭐ Add & Subtract','like 2/3 + 1/4'],['5','🔀 Mix It Up','all of them']];
+const check=pr=>v=>pr.frac?sameVal(v,...pr.frac):v.replace(/\s/g,'')===pr.a;
+makeGuide({id:"equivalent-fractions",prefix:"eqf",color:"#1fb58f",h1:`Equivalent <span style="color:#1fb58f">Fractions</span> 🏗️`,sub:"Equivalent fractions, common denominators, and adding fractions with different bottoms.",
+  intro:"Read the cards, then try the <b>Practice Sheet</b> — just like your homework, with new problems every time! 🚀",
+  cards:T,vocab:V,levels:LV,
+  practice:{tip:"✏️ Type your answer, then tap <b>Check My Answers</b>. Write fractions with a slash, like <b>11/12</b>.",
+    rows:L=>{const seen=new Set(),out=[];let g=0;while(out.length<12&&g++<300){const pr=problem(L);if(seen.has(pr.q))continue;seen.add(pr.q);out.push(pr)}return out.map(pr=>({q:`<span class="bigq">${pr.q}</span>`,inputmode:pr.num?'numeric':'text',placeholder:pr.num?'Number':'Fraction, like 3/4',check:check(pr),answer:pr.frac?show(...pr.frac):pr.a,why:pr.why}))}},
+  flash:L=>Array.from({length:12},()=>{const pr=problem(L);return {tag:'🏗️ Fraction Architects',q:`<span class="bigq">${pr.q}</span>`,a:ansH(pr),x:pr.why}}),
+  quiz:L=>Array.from({length:10},()=>{const pr=problem(L);
+    if(pr.frac){const [n,d]=simp(...pr.frac),c=show(n,d),pp=pr.q.match(/(\d+)<\/span><span>(\d+)/g)||[];
+      const wrong=new Set();const add=(a,b)=>{if(a>0&&b>0){const s=`${a}/${b}`;if(parseF(s)[0]*d!==n*parseF(s)[1])wrong.add(s)}};
+      const nums=[...pr.q.matchAll(/<span>(\d+)<\/span><span>(\d+)<\/span>/g)].map(m=>[+m[1],+m[2]]);
+      if(nums.length===2){add(nums[0][0]+nums[1][0],nums[0][1]+nums[1][1]);add(Math.abs(nums[0][0]-nums[1][0])||1,Math.abs(nums[0][1]-nums[1][1])||2)}
+      for(let k=1;wrong.size<3&&k<20;k++)add(pr.frac[0]+k,pr.frac[1]);
+      const o=shuffle([c,...[...wrong].slice(0,3)]);return {p:`<span class="bigq">${pr.q}</span>`,opts:o.map(x=>F(...x.split('/'))),ans:o.indexOf(c),why:pr.why}}
+    const a=+pr.a,cand=[...new Set([a,a+1,a>2?a-1:a+3,a*2,a+pr.a.length+4])].slice(0,4);const o=shuffle(cand.map(String));
+    return {p:`<span class="bigq">${pr.q}</span>`,opts:o,ans:o.indexOf(pr.a),why:pr.why}}),
+  match:()=>{const out=[],seen=new Set();let g=0;while(out.length<6&&g++<200){const d=pick([2,3,4,5]),n=rnd(1,d-1),k=rnd(2,4),key=n/d;if(seen.has(key))continue;seen.add(key);out.push([F(n,d),F(n*k,d*k)])}return out},
+  matchPrompt:"Tap a fraction, then tap its equivalent fraction!",superstar:"WOW! Fraction Architect! 🏆"});
 })();
 
 /* =====================================================================

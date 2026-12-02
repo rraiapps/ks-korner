@@ -20,6 +20,7 @@ A kid-friendly study guide website (5th grade), hosted on GitHub Pages at https:
 12. Powers of 10 (Math) – ×10/÷10, exponents, digit worth one tenth, Practice Sheet
 13. Rounding Decimals (Math) – nearest whole/tenth/hundredth, Practice Sheet
 14. Changes in Matter (Science) – conservation of matter, physical vs chemical changes, moving particles, lab skills & units, Practice Sheet
+15. Equivalent Fractions (Math) – equivalent fractions, LCD, rewriting pairs, adding/subtracting unlike denominators, Practice Sheet
 
 New guides are built with the `makeGuide(cfg)` engine in index.html (see the 6 guides above for examples).
 
