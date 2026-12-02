@@ -1109,6 +1109,9 @@ root.querySelectorAll('.gnav button').forEach(b=>b.onclick=()=>{
   refresh(false);
 });
 const LV=[[1,'⭐ Warm-Up','like 45.07'],[2,'⭐⭐ Tricky Zeros','like 3,004.013'],[3,'⭐⭐⭐ Millions','like 1,000,820.632']];
+const decLv=()=>({key:String(level),label:LV[level-1][1],hasNext:level<LV.length});
+const decNextBtn=()=>level<LV.length?`<button class="btn nextLvl" data-l="${level+1}">⬆️ Try ${LV[level][1]} ➜</button>`:'';
+const decWireNext=el=>el.querySelectorAll('.nextLvl').forEach(b=>b.onclick=()=>{const t=q(`.lvl[data-l="${b.dataset.l}"]`);if(t){t.click();q('#dec-levels').scrollIntoView({behavior:'smooth',block:'start'})}});
 q('#dec-levels').innerHTML=LV.map(([n,l,ex])=>`<button class="lvl${n===level?' on':''}" data-l="${n}">${l}<small>${ex}</small></button>`).join('');
 root.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{level=+b.dataset.l;
   root.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('on',x===b));refresh(true)});
@@ -1185,8 +1188,8 @@ function endQuiz(){
   q('#dec-qbox').innerHTML=`<div class="done"><div class="progress"><div class="bar" style="width:100%"></div></div>
    <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <div class="sentence">You got ${score} out of ${qs.length}!</div><p style="font-size:19px">${msg}</p>
-   <button class="btn primary" id="dec-again">🔁 New Quiz</button></div>`;
-  KK.earn('decimal-forms','quiz',score,qs.length);q('#dec-again').onclick=startQuiz; if(stars>=2)confetti();
+   <div class="row center"><button class="btn primary" id="dec-again">🔁 New Quiz</button>${decNextBtn()}</div></div>`;
+  KK.earn('decimal-forms','quiz',score,qs.length,decLv());q('#dec-again').onclick=startQuiz;decWireNext(q('#dec-qbox')); if(stars>=2)confetti();
 }
 
 /* ---------- Match (standard ↔ word form) ---------- */
@@ -1240,7 +1243,8 @@ q('#dec-check').onclick=()=>{
   });
   q('#dec-sMsg').innerHTML=right===total?`🎉 <b>Perfect! ${right} out of ${total}!</b>`:`You got <b>${right} out of ${total}</b>. Check the answers in pink, then try a new sheet! 💪`;
   if(right===total)confetti();
-  KK.earn('decimal-forms','practice',right,total);
+  if(right>=Math.ceil(total*10/12)&&decNextBtn()){q('#dec-sMsg').insertAdjacentHTML('beforeend',`<div class="row center" style="margin-top:10px">${decNextBtn()}</div>`);decWireNext(q('#dec-sMsg'))}
+  KK.earn('decimal-forms','practice',right,total,decLv());
 };
 q('#dec-new').onclick=newSheet;
 })();
@@ -1296,6 +1300,11 @@ function makeGuide(cfg){
   document.body.insertBefore(sec,firstScript);
   const q=s=>sec.querySelector(s), qa=s=>sec.querySelectorAll(s);
   let level=cfg.levels?cfg.levels[0][0]:0, view='learn';
+  const lvIdx=()=>cfg.levels?cfg.levels.findIndex(l=>String(l[0])===String(level)):-1;
+  const nextLv=()=>cfg.levels&&lvIdx()<cfg.levels.length-1?cfg.levels[lvIdx()+1]:null;
+  const lvInfo=()=>cfg.levels?{key:String(level),label:cfg.levels[lvIdx()][1],hasNext:!!nextLv()}:undefined;
+  const nextBtn=()=>{const n=nextLv();return n?`<button class="btn nextLvl" data-l="${n[0]}">⬆️ Try ${n[1]} ➜</button>`:''};
+  const wireNext=root=>root.querySelectorAll('.nextLvl').forEach(b=>b.onclick=()=>{const t=q(`.lvl[data-l="${b.dataset.l}"]`);if(t){t.click();q('.levels').scrollIntoView({behavior:'smooth',block:'start'})}});
   const built={};
 
   // tabs + levels
@@ -1357,9 +1366,9 @@ function makeGuide(cfg){
     q('.qbox').innerHTML=`<div class="done"><div class="progress"><div class="bar" style="width:100%"></div></div>
       <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
       <div class="sentence">You got ${score} out of ${qs.length}!</div><p style="font-size:19px">${msg}</p>
-      <button class="btn primary qAgain">🔁 Play Again</button></div>`;
-    q('.qAgain').onclick=startQuiz; if(stars>=2)confetti();
-    KK.earn(cfg.id,'quiz',score,qs.length);
+      <div class="row center"><button class="btn primary qAgain">🔁 Play Again</button>${nextBtn()}</div></div>`;
+    q('.qAgain').onclick=startQuiz; if(stars>=2)confetti();wireNext(q('.qbox'));
+    KK.earn(cfg.id,'quiz',score,qs.length,lvInfo());
   }
 
   // match
@@ -1405,7 +1414,8 @@ function makeGuide(cfg){
         if(ok)right++;});
       q('.sMsg').innerHTML=right===rows.length?`🎉 <b>Perfect! ${right} out of ${rows.length}!</b>`:`You got <b>${right} out of ${rows.length}</b>. Check the answers in pink, then try a new sheet! 💪`;
       if(right===rows.length)confetti();
-      KK.earn(cfg.id,'practice',right,rows.length);};
+      if(right>=Math.ceil(rows.length*10/12)&&nextLv()){q('.sMsg').insertAdjacentHTML('beforeend',`<div class="row center" style="margin-top:10px">${nextBtn()}</div>`);wireNext(q('.sMsg'))}
+      KK.earn(cfg.id,'practice',right,rows.length,lvInfo());};
   }
 }
 
@@ -2296,14 +2306,16 @@ function openBox(series){
 
 /* ---------- earning ---------- */
 const BADGES={warmup:['🔥','Warm-Up','Finish 1 study guide today',0],onaroll:['🎢','On a Roll','Finish 3 study guides today',1],brainblast:['🧠','Brain Blast','Finish 5 study guides today',1],perfect:['💯','Perfect 10','Get a perfect quiz score',1],hopper:['🦘','Subject Hopper','Finish guides from 3 different subjects today',1]};
-function earn(guide,kind,score,total){
+function earn(guide,kind,score,total,lvl){
+  // lvl (optional) = {key,label,hasNext} — leveled guides earn one box per LEVEL per day
   const d=today();const pass=kind==='quiz'?score>=Math.ceil(total*0.7):score>=Math.ceil(total*10/12);
   const msgs=[];let boxes=0;
   const badge=k=>{if(!d.badges.includes(k)){d.badges.push(k);const b=BADGES[k];boxes+=b[3];msgs.push(`${b[0]} <b>Badge: ${b[1]}!</b>${b[3]?' +1 bonus box':''}`)}};
   if(pass){
     const g=GUIDES.find(x=>x.id===guide);
     if(!d.done.includes(guide))d.done.push(guide);
-    if(!d.rewarded.includes(guide)){d.rewarded.push(guide);boxes++;msgs.unshift(`🎁 <b>Mystery Box</b> for ${g?g.title:'your guide'}!`)}
+    const rk=lvl?guide+'@'+lvl.key:guide;
+    if(!d.rewarded.includes(rk)){d.rewarded.push(rk);boxes++;msgs.unshift(`🎁 <b>Mystery Box</b> for ${g?g.title:'your guide'}${lvl?' '+lvl.label:''}!`)}
     if(kind==='quiz'&&score===total)badge('perfect');
     if(d.done.length>=1)badge('warmup');if(d.done.length>=3)badge('onaroll');if(d.done.length>=5)badge('brainblast');
     const subs=new Set(GUIDES.map(x=>x.subject)),doneSubs=new Set(d.done.map(id=>(GUIDES.find(x=>x.id===id)||{}).subject).filter(Boolean));if(doneSubs.size>=Math.min(3,subs.size))badge('hopper');
@@ -2316,7 +2328,7 @@ function earn(guide,kind,score,total){
     const o=m.querySelector('#kk-open');if(o)o.onclick=()=>{S.boxes--;save();openBox()};
     m.querySelector('#kk-later').onclick=closeModal;
   } else if(!pass) toast(`🎁 Score ${kind==='quiz'?Math.ceil(total*0.7)+'/'+total:Math.ceil(total*10/12)+'/'+total} or better to earn a Mystery Box!`);
-  else toast('✅ Nice! You already earned today\'s box for this guide — try a different guide for another one!');
+  else toast(lvl&&lvl.hasNext?'✅ Nice! You already earned today\'s box for this level — try the NEXT level for another box! ⬆️':lvl?'✅ Nice! You already earned today\'s box for this level — try a different level or guide!':'✅ Nice! You already earned today\'s box for this guide — try a different guide for another one!');
 }
 
 /* ---------- shelf page ---------- */
