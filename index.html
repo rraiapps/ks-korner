@@ -281,6 +281,7 @@
   .shelfbtn{font-family:'Baloo 2';font-weight:800;font-size:clamp(20px,4vw,26px);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:10px 26px;cursor:pointer;box-shadow:0 8px 0 var(--ink);color:var(--ink)}
   @media (max-width:520px){.kk-stats{grid-template-columns:repeat(2,1fr)}.kk-grid{grid-template-columns:repeat(3,1fr)}.plush{width:64px;height:64px}.plush .pe{font-size:36px}}
 
+  .civt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.civt th,.civt td{border:2px solid #e3dcef;padding:5px 4px;text-align:center}.civt th{background:#f6f3ff}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 </style>
 </head>
@@ -538,6 +539,7 @@ const GUIDES = [
     title:"Figurative Language", desc:"Similes, metaphors, idioms and more — learn them, then play the quiz and match game!" },
   { id:"early-americans", subject:"Social Studies", emoji:"🦣", color:"var(--c6)",
     title:"Early Peoples & Native Americans", desc:"The Bering Land Bridge, the Taino, Inuit, Iroquois and Plains — learn it, quiz it, match it!" },
+  { id:"maya-aztec-inca", subject:"Social Studies", emoji:"🏛️", color:"var(--c3)", title:"Maya, Aztec & Inca Civilizations", desc:"" },
   { id:"three-branches", subject:"Social Studies", emoji:"🏛️", color:"var(--c4)",
     title:"The Three Branches of Government", desc:"The Legislative, Executive and Judicial branches and how they keep each other in check!" },
   { id:"decimal-forms", subject:"Math", emoji:"🔢", color:"var(--c5)",
@@ -2224,6 +2226,78 @@ makeGuide({id:"adding-fractions",prefix:"adf",color:"#ff7a59",h1:`Adding <span s
     return {p:prompt,opts:o.map(x=>{const q=parseF(x);return mixH(q[0],q[1])}),ans:o.indexOf(c),why:why(p)}}),
   match:()=>{const out=[],seen=new Set();let g=0;while(out.length<6&&g++<300){let a=pick([2,3,4,5,6,7,8,9,10]),b=pick([2,3,4,5,6,7,8,9,10]);const L=lcm(a,b);if(a===b||seen.has(L)||L>40)continue;seen.add(L);out.push([`${F(rnd(1,a-1),a)} and ${F(rnd(1,b-1),b)}`,String(L)])}return out},
   matchPrompt:"Tap a fraction pair, then tap its least common denominator!",superstar:"WOW! Fraction Mission complete! 🏆"});
+})();
+
+/* =====================================================================
+   GUIDE: MAYA, AZTEC & INCA CIVILIZATIONS (Social Studies)
+   ===================================================================== */
+(function(){
+const T=[
+ {n:"What Civilizations Share",e:"🏛️",c:"#7c5cff",facts:[`All the civilizations had ${KW("leaders")} who made laws and decisions.`,`People had ${KW("different jobs")}, like farmers, builders, priests and traders.`,`They ${KW("adapted to their environment")} to meet people's needs.`,`They used ${KW("festivals")} to bring people together.`,`They developed ${KW("writing systems")} to communicate and record information.`,`Their cities were ${KW("centers of culture and trade")}.`],t:"Leaders, jobs, festivals, writing, cities!"},
+ {n:"The Maya",e:"🌿",c:"#1fb58f",facts:[`The Maya ${KW("calendar")} was based on ${KW("astronomy")} (studying the sun, moon and stars).`,`They used ${KW("glyphs")} (picture symbols) for their writing system.`,`They farmed with the ${KW("slash-and-burn")} method.`],t:"Maya = glyphs, calendar, slash-and-burn!"},
+ {n:"Maya Environment: Rainforest",e:"🔥",c:"#2e7d32",facts:[`The Maya lived in the ${KW("rainforest")}.`,`To farm, they ${KW("cleared and burned trees")}. The ashes ${KW("enriched the soil")} for crops.`,`That's called ${KW("slash-and-burn")} farming.`],t:"Rainforest → slash-and-burn!"},
+ {n:"The Aztecs",e:"🦅",c:"#ff7a59",facts:[`Their capital, ${KW("Tenochtitlan")}, was a city built on an ${KW("island")}.`,`They grew crops on ${KW("chinampas")} (floating gardens).`,`They used ${KW("codices")} (folding books) for keeping records.`,`They were ruled by an ${KW("emperor")} who controlled many cities.`],t:"Aztecs = island city, chinampas, codices!"},
+ {n:"Aztec Environment: Lakes",e:"🛶",c:"#2d9cdb",facts:[`The Aztecs lived around ${KW("lakes")}.`,`They built ${KW("chinampas")} on ${KW("Lake Texcoco")} to grow food on swampy water.`],t:"Lakes → floating gardens!"},
+ {n:"The Incas",e:"🦙",c:"#d4a017",facts:[`The Incas used ${KW("quipu")} (knotted, colored strings) to record important information.`,`Their emperor was called the ${KW("Sapa Inca")}.`,`They built ${KW("roads")} to connect their empire and make travel easier.`,`They built ${KW("Machu Picchu")}, a city high in the mountains.`],t:"Incas = quipu, Sapa Inca, roads, Machu Picchu!"},
+ {n:"Inca Environment: Mountains",e:"⛰️",c:"#8b5a2b",facts:[`The Incas lived in the ${KW("Andes Mountains")}.`,`They carved stone ${KW("terraces")} (giant steps) into steep mountainsides.`,`Terraces ${KW("prevented soil erosion")} and let them grow crops like ${KW("potatoes")}.`],t:"Mountains → terraces!"},
+ {n:"Compare All Three",e:"📊",c:"#ff4f8b",html:`<table class="civt"><tr><th></th><th>🌿 Maya</th><th>🦅 Aztecs</th><th>🦙 Incas</th></tr>
+   <tr><td><b>Place</b></td><td>Rainforest</td><td>Lakes</td><td>Andes Mountains</td></tr>
+   <tr><td><b>Farming</b></td><td>Slash-and-burn</td><td>Chinampas</td><td>Terraces</td></tr>
+   <tr><td><b>Records</b></td><td>Glyphs</td><td>Codices</td><td>Quipu</td></tr>
+   <tr><td><b>Famous for</b></td><td>Calendar (astronomy)</td><td>Tenochtitlan, emperor</td><td>Sapa Inca, roads, Machu Picchu</td></tr></table>`,t:"Place → farming → records!"}
+];
+const V=[["Civilization","A large group of people with cities, leaders, jobs and a shared culture."],["Astronomy","The study of the sun, moon, stars and planets."],["Glyphs","Picture symbols the Maya used for writing."],["Slash-and-burn","Clearing and burning trees so the ashes make the soil better for crops."],["Tenochtitlan","The Aztec capital city, built on an island in a lake."],["Chinampas","Floating gardens the Aztecs built on lakes."],["Codices","Folding books the Aztecs used to keep records."],["Emperor","A ruler of many cities or lands."],["Quipu","Knotted, colored strings the Incas used to record information."],["Terraces","Flat steps carved into mountainsides for farming."],["Sapa Inca","The title of the Inca emperor."],["Erosion","When soil is washed or blown away."]];
+const F=[
+ [0,"What did all the civilizations have who made laws and decisions?","Leaders","Every civilization had leaders."],
+ [0,"Why did civilizations hold festivals?","To bring people together","All three used festivals."],
+ [0,"What were ancient cities centers of?","Culture and trade","People met, shared ideas and traded goods."],
+ [1,"What was the Maya calendar based on?","Astronomy","Studying the sun, moon and stars."],
+ [1,"What did the Maya use for writing?","Glyphs","Picture symbols."],
+ [2,"What farming method did the Maya use?","Slash-and-burn","Clear and burn trees to enrich the soil."],
+ [2,"What environment did the Maya live in?","The rainforest","That's why they used slash-and-burn."],
+ [3,"What was Tenochtitlan?","The Aztec city built on an island","It was the Aztec capital."],
+ [3,"What are chinampas?","Floating gardens","The Aztecs grew crops on them."],
+ [3,"What did the Aztecs use to keep records?","Codices","Folding books."],
+ [3,"Who ruled the Aztecs?","An emperor","He controlled many cities."],
+ [4,"On which lake did the Aztecs build chinampas?","Lake Texcoco","To grow food on swampy water."],
+ [5,"What did the Incas use to record information?","Quipu","Knotted, colored strings."],
+ [5,"What was the Inca emperor called?","Sapa Inca","He ruled the whole empire."],
+ [5,"Why did the Incas build roads?","To connect their empire","And make travel easier."],
+ [5,"What famous mountain city did the Incas build?","Machu Picchu","High in the Andes."],
+ [6,"What farming method did the Incas use?","Terraces","Steps carved into mountains."],
+ [6,"Why did the Incas build terraces?","To prevent soil erosion and grow crops","Like potatoes!"]
+];
+const Q=[
+ ["All the civilizations had ____ who made laws and decisions.","leaders","farmers","traders","festivals","Leaders made the laws."],
+ ["Ancient civilizations had ____ for people.","different jobs","no jobs","only one job","the same job","Farmers, builders, priests, traders…"],
+ ["All civilizations used ____ to bring people together.","festivals","roads","terraces","codices","Festivals brought people together."],
+ ["Ancient civilizations developed ____ to communicate and record information.","writing systems","farming methods","calendars only","floating gardens","Glyphs, codices and quipu were ways to record information."],
+ ["Ancient cities were centers of ____.","culture and trade","farming only","sleeping","nothing","People traded and shared ideas in cities."],
+ ["The civilizations ____ their environment to meet the needs of people.","adapted to","ignored","left","destroyed","They changed how they lived to fit where they lived."],
+ ["The Maya calendar was based on ____.","astronomy","the ocean","farming","festivals","Astronomy is the study of the sun, moon and stars."],
+ ["The Maya used ____ (picture symbols) for writing.","glyphs","quipu","codices","terraces","Glyphs = picture symbols."],
+ ["Which farming method did the Maya use?","slash-and-burn","chinampas","terraces","floating gardens","They cleared and burned rainforest trees."],
+ ["The Maya lived in the ____.","rainforest","Andes Mountains","desert","Arctic","The rainforest shaped how they farmed."],
+ ["Why did the Maya burn trees?","to enrich the soil for crops","to stay warm","to build boats","to make roads","The ashes made the soil better for farming."],
+ ["Tenochtitlan was an Aztec city built on ____.","an island","a mountain","a glacier","a desert","It was built on an island in a lake."],
+ ["The Aztecs grew crops on ____ (floating gardens).","chinampas","terraces","quipu","glyphs","Chinampas = floating gardens."],
+ ["The Aztecs used ____ for keeping records.","codices","quipu","glyphs only","terraces","Codices were folding books."],
+ ["The Aztecs were ruled by ____ who controlled many cities.","an emperor","a president","a Sapa Inca","a farmer","The Aztec emperor ruled many cities."],
+ ["The Aztecs built chinampas on Lake ____.","Texcoco","Titicaca","Michigan","Erie","Lake Texcoco had swampy water."],
+ ["The Incas used ____ (knotted, colored strings) to record information.","quipu","glyphs","codices","chinampas","Quipu = knotted strings."],
+ ["The Inca emperor was called the ____.","Sapa Inca","Tenochtitlan","Machu Picchu","Texcoco","Sapa Inca was his title."],
+ ["The Incas built ____ to connect their empire.","roads","chinampas","glyphs","volcanoes","Roads made travel easier."],
+ ["Which famous city did the Incas build?","Machu Picchu","Tenochtitlan","Texcoco","Chichen Itza","Machu Picchu is high in the Andes."],
+ ["The Incas lived in the ____.","Andes Mountains","rainforest","lakes","Arctic","That's why they built terraces."],
+ ["Why did the Incas carve terraces into mountainsides?","to prevent soil erosion and grow crops","to make slides","to store gold","to build boats","Terraces kept soil from washing away."],
+ ["Which crop did the Incas grow on terraces?","potatoes","rice","bananas","coconuts","Potatoes grow well in the mountains."]
+];
+const WHO=[["used glyphs","Maya"],["calendar based on astronomy","Maya"],["slash-and-burn farming","Maya"],["lived in the rainforest","Maya"],["built Tenochtitlan on an island","Aztecs"],["grew crops on chinampas","Aztecs"],["kept records in codices","Aztecs"],["farmed on Lake Texcoco","Aztecs"],["used quipu","Incas"],["emperor called the Sapa Inca","Incas"],["built Machu Picchu","Incas"],["carved terraces in the Andes","Incas"],["built roads across the empire","Incas"]];
+function quiz(){const base=staticQuiz(Q,7);const w=shuffle(WHO).slice(0,3).map(([f,a])=>{const o=['Maya','Aztecs','Incas'];return {p:`Which civilization <b>${f}</b>?`,opts:o,ans:o.indexOf(a),why:`The ${a} ${f}.`}});return shuffle([...base,...w])}
+const M=[["Glyphs","Maya picture writing"],["Slash-and-burn","Maya rainforest farming"],["Astronomy","basis of the Maya calendar"],["Chinampas","Aztec floating gardens"],["Codices","Aztec record books"],["Tenochtitlan","Aztec city on an island"],["Quipu","Inca knotted strings"],["Terraces","Inca mountain farming"],["Sapa Inca","the Inca emperor"],["Machu Picchu","Inca mountain city"],["Lake Texcoco","where the Aztecs built chinampas"],["Andes Mountains","where the Incas lived"]];
+makeGuide({id:"maya-aztec-inca",prefix:"civ",color:"#1fb58f",h1:`Maya, Aztec &amp; Inca <span style="color:#1fb58f">Civilizations</span> 🏛️`,sub:"How three great civilizations lived, farmed, wrote and adapted to their environment.",
+  cards:T,vocab:V,flash:()=>staticFlash(F,T),quiz,
+  match:()=>shuffle(M).slice(0,6),matchPrompt:"Tap a word, then tap what it matches!",superstar:"WOW! Ancient civilizations expert! 🏆"});
 })();
 
 /* =====================================================================

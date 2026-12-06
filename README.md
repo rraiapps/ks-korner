@@ -22,6 +22,7 @@ A kid-friendly study guide website (5th grade), hosted on GitHub Pages at https:
 14. Changes in Matter (Science) – conservation of matter, physical vs chemical changes, moving particles, lab skills & units, Practice Sheet
 15. Equivalent Fractions (Math) – equivalent fractions, LCD, rewriting pairs, adding/subtracting unlike denominators, Practice Sheet
 16. Adding Fractions (Math) – unlike denominators, sums over 1, 3–4 fractions, mixed numbers, equation judge, word problems, Practice Sheet
+17. Maya, Aztec & Inca Civilizations (Social Studies)
 
 New guides are built with the `makeGuide(cfg)` engine in index.html (see the 6 guides above for examples).
 
