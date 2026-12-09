@@ -546,6 +546,7 @@ const GUIDES = [
     title:"Decimal Number Forms", desc:"Standard, expanded and word form — with a practice sheet that makes new problems every time!" },
   { id:"appositives", subject:"Reading & Writing", emoji:"🏷️", color:"var(--c2)", title:"Appositives", desc:"" },
   { id:"sentence-combining", subject:"Reading & Writing", emoji:"🔗", color:"var(--c6)", title:"Sentence Combining", desc:"" },
+  { id:"mixed-numbers", subject:"Math", emoji:"🔄", color:"var(--c2)", title:"Mixed Numbers", desc:"" },
   { id:"multiplication", subject:"Math", emoji:"✖️", color:"var(--c1)", title:"Multiplication Facts", desc:"" },
   { id:"comparing-decimals", subject:"Math", emoji:"🐊", color:"var(--c6)", title:"Comparing Decimals", desc:"" },
   { id:"decimals-fractions", subject:"Math", emoji:"🍕", color:"var(--c3)", title:"Decimals and Fractions", desc:"" },
@@ -2298,6 +2299,47 @@ const M=[["Glyphs","Maya picture writing"],["Slash-and-burn","Maya rainforest fa
 makeGuide({id:"maya-aztec-inca",prefix:"civ",color:"#1fb58f",h1:`Maya, Aztec &amp; Inca <span style="color:#1fb58f">Civilizations</span> 🏛️`,sub:"How three great civilizations lived, farmed, wrote and adapted to their environment.",
   cards:T,vocab:V,flash:()=>staticFlash(F,T),quiz,
   match:()=>shuffle(M).slice(0,6),matchPrompt:"Tap a word, then tap what it matches!",superstar:"WOW! Ancient civilizations expert! 🏆"});
+})();
+
+/* =====================================================================
+   GUIDE: MIXED NUMBERS (Math) — mixed numbers ↔ improper fractions
+   ===================================================================== */
+(function(){
+const F=(n,d,w)=>fracH(n,d,w);
+const DENS={'1':[2,3,4,5],'2':[6,7,8,9,10,11,12],'3':[2,3,4,5,6,7,8,9,10,11,12]};
+function make(L){const lv=L==='4'?pick(['1','2','3']):L;const d=pick(DENS[lv]),n=rnd(1,d-1),w=lv==='1'?rnd(1,5):lv==='2'?rnd(1,9):rnd(5,12);return {w,n,d,N:w*d+n,lv}}
+const toImp=p=>({q:`${F(p.n,p.d,p.w)} = ?`,a:`${p.N}/${p.d}`,ah:F(p.N,p.d),why:`${p.w} × ${p.d} = ${p.w*p.d}, then + ${p.n} = ${p.N}. Keep the bottom: ${F(p.N,p.d)}`});
+const toMix=p=>({q:`${F(p.N,p.d)} = ?`,a:`${p.w} ${p.n}/${p.d}`,ah:F(p.n,p.d,p.w),why:`${p.d} goes into ${p.N} <b>${p.w}</b> times (${p.w} × ${p.d} = ${p.w*p.d}) with <b>${p.n}</b> left over → ${F(p.n,p.d,p.w)}`});
+const parse=s=>{s=String(s).trim().replace(/\s+/g,' ');let m;if(m=s.match(/^(\d+)\/(\d+)$/))return {imp:true,n:+m[1],d:+m[2]};if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return {imp:false,w:+m[1],n:+m[2],d:+m[3]};return null};
+function problem(L,dir){const p=make(L);const D=dir||(L==='3'||L==='4'?pick(['imp','mix']):'imp');return D==='imp'?{...toImp(p),dir:'imp',p}:{...toMix(p),dir:'mix',p}}
+const check=pr=>v=>{const x=parse(v);if(!x)return false;const p=pr.p;
+  if(pr.dir==='imp')return x.imp&&x.n*p.d===p.N*x.d;            // any equivalent improper fraction
+  return !x.imp&&x.w===p.w&&x.n*p.d===p.n*x.d};                  // same whole + equivalent fraction part
+const T=[
+ {n:"Two Ways to Write It",e:"🍕",c:"#ff7a59",html:`<ul class="facts"><li>A ${KW("mixed number")} has a whole number and a fraction: ${F(3,5,7)}</li><li>An ${KW("improper fraction")} has a top that's ${KW("bigger")} than the bottom: ${F(38,5)}</li><li>They're the ${KW("same amount")}! ${F(3,5,7)} = ${F(38,5)}</li></ul>`,t:"Same amount, two ways to write it!"},
+ {n:"Mixed → Improper",e:"➡️",c:"#7c5cff",html:`<ul class="facts"><li>1. ${KW("Multiply")} the whole number by the bottom: 7 × 5 = 35</li><li>2. ${KW("Add")} the top: 35 + 3 = 38</li><li>3. ${KW("Keep the same bottom")}: ${F(38,5)}</li></ul>`,t:"Multiply, add, keep the bottom!"},
+ {n:"Follow the Circle",e:"🔄",c:"#2d9cdb",html:`<ul class="facts"><li>Draw a circle: start at the ${KW("bottom")}, go around to the ${KW("whole")} (×), then up to the ${KW("top")} (+).</li><li>${F(5,8,6)}: 8 × 6 = 48, + 5 = ${KW("53")} → ${F(53,8)}</li></ul>`,t:"Bottom × whole + top!"},
+ {n:"Improper → Mixed",e:"⬅️",c:"#1fb58f",html:`<ul class="facts"><li>1. ${KW("Divide")} the top by the bottom: 38 ÷ 5 = ${KW("7")} with ${KW("3")} left over.</li><li>2. The answer is the ${KW("whole number")}, and the leftover is the ${KW("new top")}.</li><li>3. Keep the bottom: ${F(3,5,7)}</li></ul>`,t:"Divide — leftovers go on top!"},
+ {n:"Check Your Work",e:"✅",c:"#ffb400",html:`<ul class="facts"><li>Go ${KW("backwards")} to check: ${F(38,5)} → 38 ÷ 5 = 7 R 3 → ${F(3,5,7)} ✓</li><li>The bottom number ${KW("never changes")} when you switch forms.</li></ul>`,t:"The bottom never changes!"}
+];
+const V=[["Mixed number","A whole number and a fraction together, like 7 3/5."],["Improper fraction","A fraction whose top is bigger than (or equal to) its bottom, like 38/5."],["Numerator","The top number of a fraction."],["Denominator","The bottom number of a fraction."],["Remainder","What's left over after dividing."]];
+const LV=[['1','⭐ Mixed → Improper','like 2 2/4'],['2','⭐⭐ Bigger Numbers','like 8 9/12'],['3','⭐⭐⭐ Both Ways','improper → mixed too'],['4','🔀 Mix It Up','all of them']];
+makeGuide({id:"mixed-numbers",prefix:"mix",color:"#7c5cff",h1:`Mixed <span style="color:#7c5cff">Numbers</span> 🔄`,sub:"Turn mixed numbers into improper fractions — and back again!",
+  intro:"Read the cards, then try the <b>Practice Sheet</b> — just like your homework, with new problems every time! 🚀",
+  cards:T,vocab:V,levels:LV,
+  practice:{tip:"✏️ Type your answer, then tap <b>Check My Answers</b>. Improper fractions look like <b>38/5</b>. Mixed numbers need a space: <b>7 3/5</b>.",
+    rows:L=>{const seen=new Set(),out=[];let g=0;while(out.length<12&&g++<300){const pr=problem(L);if(seen.has(pr.q))continue;seen.add(pr.q);out.push(pr)}
+      return out.map(pr=>({q:`<span class="bigq">${pr.q}</span>`,placeholder:pr.dir==='imp'?'like 38/5':'like 7 3/5',check:check(pr),answer:pr.a,why:pr.why}))}},
+  flash:L=>Array.from({length:12},()=>{const pr=problem(L);return {tag:pr.dir==='imp'?'➡️ Write it as an IMPROPER fraction':'⬅️ Write it as a MIXED number',q:`<span class="bigq">${pr.q.replace(' = ?','')}</span>`,a:pr.ah,x:pr.why}}),
+  quiz:L=>Array.from({length:10},()=>{const pr=problem(L),p=pr.p;
+    const wrong=pr.dir==='imp'?[[p.w*p.d,p.d],[p.w+p.n,p.d],[p.w*p.n+p.d,p.d],[p.N+1,p.d],[p.N,p.d+p.w]]:[[p.w,p.n+1,p.d],[p.w-1>0?p.w-1:p.w+1,p.n,p.d],[p.w+1,p.n,p.d],[p.n,p.w%p.d||1,p.d]];
+    const key=x=>x.join('|'),c=pr.dir==='imp'?[p.N,p.d]:[p.w,p.n,p.d],seen=new Set([key(c)]),opts=[c];
+    for(const x of wrong){if(x.some(v=>v<=0))continue;if(x.length===3&&x[1]>=x[2])continue;if(!seen.has(key(x))){seen.add(key(x));opts.push(x)}if(opts.length===4)break}
+    for(let k=2;opts.length<4&&k<40;k++){const x=pr.dir==='imp'?[p.N+(k%2?k:-k),p.d]:(k%2?[p.w+Math.ceil(k/2),p.n,p.d]:[p.w>Math.ceil(k/2)?p.w-Math.ceil(k/2):p.w+k,(p.n+k)%p.d||1,p.d]);if(x[0]>0&&!seen.has(key(x))&&!(x.length===2&&x[0]===p.N)){seen.add(key(x));opts.push(x)}}
+    const o=shuffle(opts),h=x=>x.length===2?F(x[0],x[1]):F(x[1],x[2],x[0]);
+    return {p:`<span class="bigq">${pr.q}</span>`,opts:o.map(h),ans:o.indexOf(c),why:pr.why}}),
+  match:()=>{const out=[],seen=new Set();let g=0;while(out.length<6&&g++<200){const p=make('2');const k=`${p.N}/${p.d}`;if(seen.has(k))continue;seen.add(k);out.push([F(p.n,p.d,p.w),F(p.N,p.d)])}return out},
+  matchPrompt:"Tap a mixed number, then tap its improper fraction!",superstar:"WOW! Mixed number master! 🏆"});
 })();
 
 /* =====================================================================
