@@ -18,7 +18,7 @@
 - Never put the child's full name, school or other personal info on the site (repo is public).
 
 ## Prize system (search "PRIZES" and "REWARDS" in index.html)
-- 100 plushies in PRIZE_SERIES: 1 special (top shelf) + 5 core series. Each item has a PERMANENT id — never renumber or reuse ids (save codes depend on them).
+- 116 prizes in PRIZE_SERIES: 1 special (top shelf) + 6 core series (5 plushie series + 'The Aura Collection' ids 101–116: clothes, cosmetics, shoes, accessories — added at the user's request; kid-friendly, no brand names). New ids always go after the current MAXID. Each item has a PERMANENT id — never renumber or reuse ids (save codes depend on them).
 - Rotating the special (only when the user asks): add a new series with NEW ids at the end and status:'special' (20 items: 11 C, 5 R, 3 U, 1 G); change the old special to status:'past'. Past specials drop to the bottom shelf, are no longer in boxes, and can only be bought in the Swap Shop at 1.5x (Goldens never for sale).
 - Earning: one Mystery Box per guide per day (per LEVEL per day in leveled guides — user wants to encourage harder levels) for quiz >= 70% or Practice Sheet >= 10/12; results screens show a "⬆️ Try <next level> ➜" button; daily badges (On a Roll 3, Brain Blast 5, Perfect 10, Subject Hopper = guides from 3 different subjects) give +1 box. Every guide calls KK.earn(id, 'quiz'|'practice', score, total, lvl?) where lvl={key,label,hasNext} — new engine guides get this automatically.
 - Odds: C 60 / R 28 / U 10 / G 2; 1/3 of boxes come from the special series. Duplicates -> Fluff Points (1/3/8/20).
