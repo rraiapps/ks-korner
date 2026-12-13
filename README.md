@@ -24,6 +24,8 @@ A kid-friendly study guide website (5th grade), hosted on GitHub Pages at https:
 16. Adding Fractions (Math) – unlike denominators, sums over 1, 3–4 fractions, mixed numbers, equation judge, word problems, Practice Sheet
 17. Maya, Aztec & Inca Civilizations (Social Studies)
 18. Mixed Numbers (Math) – mixed numbers ↔ improper fractions, Practice Sheet
+19. Adding & Subtracting Decimals (Math) – line up the dots, longest − shortest, money steps, word/expanded form, Practice Sheet
+20. Subtracting Mixed Numbers (Math) – borrowing, 3 strategies, story equations, spot the mistake, estimating, fraction models, Practice Sheet
 
 New guides are built with the `makeGuide(cfg)` engine in index.html (see the 6 guides above for examples).
 

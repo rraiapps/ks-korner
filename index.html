@@ -547,9 +547,11 @@ const GUIDES = [
   { id:"appositives", subject:"Reading & Writing", emoji:"🏷️", color:"var(--c2)", title:"Appositives", desc:"" },
   { id:"sentence-combining", subject:"Reading & Writing", emoji:"🔗", color:"var(--c6)", title:"Sentence Combining", desc:"" },
   { id:"mixed-numbers", subject:"Math", emoji:"🔄", color:"var(--c2)", title:"Mixed Numbers", desc:"" },
+  { id:"subtracting-mixed-numbers", subject:"Math", emoji:"➖", color:"var(--c1)", title:"Subtracting Mixed Numbers", desc:"" },
   { id:"multiplication", subject:"Math", emoji:"✖️", color:"var(--c1)", title:"Multiplication Facts", desc:"" },
   { id:"comparing-decimals", subject:"Math", emoji:"🐊", color:"var(--c6)", title:"Comparing Decimals", desc:"" },
   { id:"decimals-fractions", subject:"Math", emoji:"🍕", color:"var(--c3)", title:"Decimals and Fractions", desc:"" },
+  { id:"adding-decimals", subject:"Math", emoji:"💵", color:"var(--c4)", title:"Adding & Subtracting Decimals", desc:"" },
   { id:"adding-fractions", subject:"Math", emoji:"➕", color:"var(--c1)", title:"Adding Fractions", desc:"" },
   { id:"equivalent-fractions", subject:"Math", emoji:"🏗️", color:"var(--c3)", title:"Equivalent Fractions", desc:"" },
   { id:"powers-of-10", subject:"Math", emoji:"🚀", color:"var(--c2)", title:"Powers of 10", desc:"" },
@@ -2340,6 +2342,192 @@ makeGuide({id:"mixed-numbers",prefix:"mix",color:"#7c5cff",h1:`Mixed <span style
     return {p:`<span class="bigq">${pr.q}</span>`,opts:o.map(h),ans:o.indexOf(c),why:pr.why}}),
   match:()=>{const out=[],seen=new Set();let g=0;while(out.length<6&&g++<200){const p=make('2');const k=`${p.N}/${p.d}`;if(seen.has(k))continue;seen.add(k);out.push([F(p.n,p.d,p.w),F(p.N,p.d)])}return out},
   matchPrompt:"Tap a mixed number, then tap its improper fraction!",superstar:"WOW! Mixed number master! 🏆"});
+})();
+
+/* =====================================================================
+   GUIDE: ADDING & SUBTRACTING DECIMALS (Math) — line up the dots, lengths, money
+   ===================================================================== */
+(function(){
+// all numbers are whole HUNDREDTHS (exact integer math)
+const pad2=x=>String(x).padStart(2,'0');
+const sh=h=>{const f=pad2(h%100).replace(/0+$/,'');return DEC.show(Math.floor(h/100)+(f?'.'+f:''))};
+const places=h=>h%100===0?0:h%10===0?1:2;
+const padP=(h,p)=>{const w=DEC.show(String(Math.floor(h/100)));return p===0?w:w+'.'+pad2(h%100).slice(0,p)};
+const money=h=>'$'+DEC.show(String(Math.floor(h/100)))+'.'+pad2(h%100);
+const toH=v=>{const n=DEC.norm(String(v).replace(/[$\s]/g,''));if(n===null)return null;const [w,f='']=n.split('.');if(f.length>2)return null;return +w*100+ +f.padEnd(2,'0')};
+const num=(p,lo,hi)=>rnd(lo,hi)*100+(p===1?rnd(1,9)*10:rnd(0,9)*10+rnd(1,9));
+const NAMES=['Jake','Rachel','Leo','Maya','Marcus','Sofia','Elena','Noah','Tasha','Eli'];
+// word form & expanded form
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const w2=n=>n<20?ONES[n]:n<100?TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:''):ONES[Math.floor(n/100)]+' hundred'+(n%100?' '+w2(n%100):'');
+const words=h=>{const w=Math.floor(h/100),f=h%100;let fr='';
+  if(f){fr=f%10===0?w2(f/10)+(f===10?' tenth':' tenths'):w2(f)+(f===1?' hundredth':' hundredths')}
+  return w&&fr?w2(w)+' and '+fr:w?w2(w):fr};
+const expanded=h=>{const P=[[Math.floor(h/10000)%10,'hundred'],[Math.floor(h/1000)%10,'ten'],[Math.floor(h/100)%10,'one'],[Math.floor(h/10)%10,'tenth'],[h%10,'hundredth']];
+  return P.filter(([d])=>d).map(([d,n])=>`${d} ${n}${d>1?'s':''}`).join(' + ')};
+// a wrong answer from not lining up the dots (treating 3.7 like 0.37)
+function slip(a,b,op){const pa=places(a),pb=places(b);if(pa===pb)return null;
+  const A=pa===1&&pb===2?a/10:a,B=pb===1&&pa===2?b/10:b;const r=op==='+'?A+B:A-B;return r>0?r:null}
+function opts(c,cands,fmt){const seen=new Set([c]),o=[c];for(const x of cands){if(x!=null&&x>0&&!seen.has(x)){seen.add(x);o.push(x)}if(o.length===4)break}
+  for(let k=1;o.length<4;k++)for(const x of [c+k*10,c-k*10,c+k*100,c-k*100])if(o.length<4&&x>0&&!seen.has(x)){seen.add(x);o.push(x)}
+  const s=shuffle(o);return {opts:s.map(fmt),ans:s.indexOf(c)}}
+// problem makers
+function calc(){let op=pick(['+','−']),pa=pick([1,2]),pb=Math.random()<.75?3-pa:pa;let a=num(pa,1,25),b=num(pb,1,15);
+  if(op==='−'&&a<=b)[a,b]=[b,a];if(op==='−'&&a-b<100)a+=500;const c=op==='+'?a+b:a-b,P=Math.max(places(a),places(b));
+  return {kind:'calc',q:`${sh(a)} ${op} ${sh(b)} = ?`,c,fmt:sh,cands:[slip(a,b,op==='+'?'+':'-'),op==='+'?c+10:c-10,op==='+'?c-100:c+100,op==='+'?a-b:a+b],
+    why:`Line up the dots and fill in zeros: ${padP(a,P)} ${op} ${padP(b,P)} = <b>${sh(c)}</b>`,a,b,op}}
+function lengths(){const W=rnd(100,240),A=W*100+rnd(1,9)*10;let B;do{B=W*100+rnd(0,9)*10+rnd(1,9)}while(B===A);
+  const C=Math.random()<.5?(W-rnd(25,60))*100+rnd(1,9)*10:(W+rnd(20,60))*100+rnd(1,9)*10;
+  const L=[A,B,C],mx=Math.max(...L),mn=Math.min(...L),mid=L.find(x=>x!==mx&&x!==mn),c=mx-mn,u=pick(['centimeters','meters','inches']),nm=pick(NAMES),thing=pick(['ribbons','boards','ropes','pieces of yarn']);
+  return {kind:'len',q:`${nm} has three ${thing}: ${shuffle(L).map(sh).join(' '+u+', ')} ${u}. What is the difference between the longest and shortest?`,c,fmt:x=>sh(x)+' '+u.replace('centimeters','cm').replace('meters','m').replace('inches','in'),
+    cands:[mx-mid,mid-mn,slip(mx,mn,'-'),c+100],why:`Longest = ${sh(mx)}, shortest = ${sh(mn)}. ${padP(mx,2)} − ${padP(mn,2)} = <b>${sh(c)}</b>`}}
+function cash(){const s=rnd(5,20)*100,e=rnd(5,20)*100+pick([25,50,75,rnd(1,99)]),sp=rnd(3,9)*100+pick([49,99,25,rnd(1,99)]),c=s+e-sp,nm=pick(NAMES),job=pick(['mowing a lawn','walking a dog','raking leaves']),thing=pick(['a book','a notebook','a game','a hat']);
+  return {kind:'money',q:`${nm} has ${money(s)}. ${nm} earns ${money(e)} ${job}, then spends ${money(sp)} on ${thing}. How much money is left?`,c,fmt:money,
+    cands:[s+e+sp,s+e,c+100,c-100,e-sp],why:`Add what you earn: ${money(s)} + ${money(e)} = ${money(s+e)}. Subtract what you spend: ${money(s+e)} − ${money(sp)} = <b>${money(c)}</b>`}}
+function form(){const p=calc();if(p.op==='−')return form();const ex=Math.random()<.5,f=ex?expanded:words;
+  const r=opts(p.c,p.cands,f);return {p:`Which is another way to write the sum <b>${sh(p.a)} + ${sh(p.b)}</b>?`,...r,why:`${sh(p.a)} + ${sh(p.b)} = ${sh(p.c)}, which is <b>${f(p.c)}</b>`}}
+const MK={'1':[calc],'2':[lengths,calc],'3':[cash,calc]};MK['4']=[calc,lengths,cash];
+const make=L=>{const fs=MK[L];return pick(L==='1'||L==='4'?fs:[fs[0],fs[0],fs[1]])()};
+const T=[
+ {n:"Line Up the Dots",e:"📏",c:"#7c5cff",html:`<ul class="facts"><li>Write the numbers in a column with the ${KW("decimal points lined up")}.</li><li>Then tenths are under tenths and hundredths are under hundredths.</li><li><pre style="font:700 18px monospace;margin:6px 0">  14.65\n+  3.70\n  18.35</pre></li></ul>`,t:"Dot over dot!"},
+ {n:"Fill Empty Spots with Zeros",e:"0️⃣",c:"#2d9cdb",html:`<ul class="facts"><li>3.7 is the same as ${KW("3.70")} — a zero at the end doesn't change the value.</li><li>Add ${KW("placeholder zeros")} so both numbers have the same number of decimal places.</li><li>Then add or subtract just like whole numbers!</li></ul>`,t:"3.7 = 3.70"},
+ {n:"The Lining-Up Trap",e:"⚠️",c:"#ff4f8b",html:`<ul class="facts"><li>❌ 14.65 + 3.7 is ${KW("NOT")} 15.02! That answer treats 3.7 like 0.37.</li><li>✅ Line up the dots: 14.65 + 3.70 = ${KW("18.35")}</li><li>${KW("Estimate")} to check: 15 + 4 = 19, so 18.35 makes sense.</li></ul>`,t:"Estimate to catch mistakes!"},
+ {n:"Longest − Shortest",e:"🎀",c:"#ff7a59",html:`<ul class="facts"><li>First ${KW("compare")} to find the longest and shortest. 136.85 > 136.7 > 104.9</li><li>The ${KW("difference")} means ${KW("subtract")}: 136.85 − 104.90 = ${KW("31.95")}</li><li>Careful: 136.85 is longer than 136.7 because 8 tenths > 7 tenths.</li></ul>`,t:"Find the biggest and smallest first!"},
+ {n:"Money Problems",e:"💵",c:"#1fb58f",html:`<ul class="facts"><li>${KW("Earns")} money → ${KW("add")}. ${KW("Spends")} money → ${KW("subtract")}.</li><li>$8.00 + $11.50 = $19.50</li><li>$19.50 − $6.99 = ${KW("$12.51")}</li></ul>`,t:"Earn = add, spend = subtract!"},
+ {n:"Other Ways to Write a Sum",e:"✍️",c:"#d4a017",html:`<ul class="facts"><li>12.44 + 5.7 = ${KW("18.14")}</li><li>Word form: ${KW("eighteen and fourteen hundredths")}</li><li>Expanded: ${KW("1 ten + 8 ones + 1 tenth + 4 hundredths")}</li><li>On a number line, 4.35 + 0.5 is a jump of ${KW("5 tenths")} → 4.85</li></ul>`,t:"Find the sum first, then match it!"}
+];
+const V=[["Sum","The answer to an addition problem."],["Difference","The answer to a subtraction problem."],["Decimal point","The dot between the ones and the tenths."],["Placeholder zero","A zero added to the end, like 3.7 → 3.70. It doesn't change the value."],["Regroup","Trade 10 of one place for 1 of the next place, just like with whole numbers."],["Estimate","Round the numbers to check if your answer makes sense."]];
+const LV=[['1','⭐ Add & Subtract','like 14.65 + 3.7'],['2','⭐⭐ Longest − Shortest','three lengths'],['3','⭐⭐⭐ Money Steps','earn, then spend'],['4','🔀 Mix It Up','all of them']];
+const fmtUnitless=p=>p.kind==='money'?money(p.c):sh(p.c);
+makeGuide({id:"adding-decimals",prefix:"adc",color:"#2d9cdb",h1:`Adding &amp; Subtracting <span style="color:#2d9cdb">Decimals</span> 💵`,sub:"Line up the dots, find differences, and solve money problems!",
+  intro:"Read the cards, then try the <b>Practice Sheet</b> — new problems every time! 🚀",
+  cards:T,vocab:V,levels:LV,
+  practice:{tip:"✏️ Type your answer, then tap <b>Check My Answers</b>. Money can be <b>12.51</b> or <b>$12.51</b>.",
+    rows:L=>{const seen=new Set(),out=[];let g=0;while(out.length<12&&g++<300){const p=make(L);if(seen.has(p.q))continue;seen.add(p.q);
+      out.push({q:p.kind==='calc'?`<span class="bigq">${p.q}</span>`:p.q,placeholder:p.kind==='money'?'like 12.51':'like 18.35',inputmode:'decimal',check:v=>toH(v)===p.c,answer:fmtUnitless(p),why:p.why})}return out}},
+  flash:L=>Array.from({length:12},()=>{const p=make(L);return {tag:p.kind==='money'?'💵 Money steps':p.kind==='len'?'🎀 Longest − shortest':'📏 Line up the dots',q:p.kind==='calc'?`<span class="bigq">${p.q.replace(' = ?','')}</span>`:p.q,a:fmtUnitless(p),x:p.why}}),
+  quiz:L=>Array.from({length:10},(_,i)=>{if(i%4===3)return form();const p=make(L);const r=opts(p.c,p.cands,p.fmt);return {p:p.kind==='calc'?`<span class="bigq">${p.q}</span>`:p.q,...r,why:p.why}}),
+  match:()=>{const out=[],seen=new Set();let g=0;while(out.length<6&&g++<300){const p=calc();if(seen.has(p.c))continue;seen.add(p.c);out.push([p.q.replace(' = ?',''),sh(p.c)])}return out},
+  matchPrompt:"Tap a problem, then tap its answer!",superstar:"WOW! Decimal Pro! 🏆"});
+})();
+
+/* =====================================================================
+   GUIDE: SUBTRACTING MIXED NUMBERS (Math) — borrowing, story equations,
+   spot the mistake, estimating, fraction models, what's left of a whole
+   ===================================================================== */
+(function(){
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+const F=(n,d,w)=>fracH(n,d,w);
+const parseF=s=>{s=String(s).trim().replace(/\s+/g,' ');let m;
+  if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return +m[3]?[+m[1]*+m[3]+ +m[2],+m[3]]:null;
+  if(m=s.match(/^(\d+)\/(\d+)$/))return +m[2]?[+m[1],+m[2]]:null;
+  if(m=s.match(/^(\d+)$/))return [+m[1],1];return null};
+const sameVal=(s,n,d)=>{const p=parseF(s);return !!p&&p[0]*d===n*p[1]};
+function mixed(N,D){const g=gcd(N,D);N/=g;D/=g;return {w:Math.floor(N/D),r:N%D,d:D}}
+const mixTxt=(N,D)=>{const m=mixed(N,D);return m.r?`${m.w?m.w+' ':''}${m.r}/${m.d}`:String(m.w)};
+const mixH=(N,D)=>{const m=mixed(N,D);return m.r?F(m.r,m.d,m.w||''):String(m.w)};
+const mH=m=>F(m.n,m.d,m.w||'');
+const NAMES=['Leo','Sofia','Maya','Jordan','Eli','Sam','Noah','Elena','Janet','Aiden'];
+const PAIRS=[[3,4],[2,3],[3,5],[2,5],[4,6],[6,8],[4,3],[5,10],[3,6],[2,8],[6,4],[10,4],[3,8],[12,8],[6,9],[2,6]];
+// ---- core subtraction problem: a − b, both over LCD L ----
+function sub(L){let a,b,Lc,A,B,g=0;
+  do{g++;
+    if(L==='1'){const d=pick([3,4,5,6,8,10,12]),borrow=Math.random()<.8;const w1=rnd(3,9);let n1,n2;
+      if(borrow){n1=rnd(1,d-2);n2=rnd(n1+1,d-1)}else{n2=rnd(1,d-2);n1=rnd(n2+1,d-1)}a={w:w1,n:n1,d};b={w:rnd(1,w1-1),n:n2,d}}
+    else{const [d1,d2]=pick(PAIRS);const fracOnly=Math.random()<.25;const w1=rnd(fracOnly?1:3,fracOnly?4:9);
+      a={w:w1,n:rnd(1,d1-1),d:d1};b={w:fracOnly?0:rnd(1,w1-1),n:rnd(1,d2-1),d:d2}}
+    Lc=lcm(a.d,b.d);A=(a.w*a.d+a.n)*Lc/a.d;B=(b.w*b.d+b.n)*Lc/b.d;
+  }while(g<200&&(A<=B||(A-B)%Lc===0||a.n*Lc/a.d===b.n*Lc/b.d||(L!=='1'&&a.d===b.d)));
+  return {a,b,L:Lc,A,B,N:A-B}}
+function whySub(p){const L=p.L,a1=p.a.n*L/p.a.d,b1=p.b.n*L/p.b.d,s=[];
+  if(p.a.d!==p.b.d)s.push(`LCD is ${L}: ${F(a1,L,p.a.w)} − ${F(b1,L,p.b.w||'')}.`);
+  let wa=p.a.w,fa=a1;if(a1<b1){s.push(`${a1}/${L} is less than ${b1}/${L}, so borrow 1 whole: ${F(a1,L,p.a.w)} = ${F(a1+L,L,p.a.w-1||'')}.`);wa--;fa+=L}
+  s.push(`Wholes: ${wa} − ${p.b.w} = ${wa-p.b.w}. Fractions: ${F(fa,L)} − ${F(b1,L)} = ${F(fa-b1,L)}.`);
+  const m=mixed(p.N,L);s.push(`Answer: <b>${mixH(p.N,L)}</b>${m.d!==L?' (simplified)':''}`);return s.join(' ')}
+function wrongVals(p){const L=p.L,a1=p.a.n*L/p.a.d,b1=p.b.n*L/p.b.d,W=p.a.w-p.b.w,out=[];
+  out.push([W*L+Math.abs(a1-b1),L]);                       // flipped the fractions instead of borrowing
+  if(a1<b1)out.push([W*L+a1+L-b1,L]);                       // borrowed but forgot to take 1 from the whole
+  if(p.a.d!==p.b.d)out.push([(p.a.w*L+p.a.n)-(p.b.w*L+p.b.n),L]); // changed only the bottoms
+  out.push([p.N+L,L],[p.N-L,L],[p.N+1,L],[p.N-1,L]);return out}
+function mcq(cN,cD,list){const c=mixTxt(cN,cD),seen=new Set([c]),o=[c];
+  for(const [n,d] of list){if(n<=0||d<=0||n*cD===cN*d)continue;const t=mixTxt(n,d);if(!seen.has(t)){seen.add(t);o.push(t)}if(o.length===4)break}
+  for(let k=1;o.length<4;k++)for(const n of [cN+k,cN-k])if(o.length<4&&n>0){const t=mixTxt(n,cD);if(!seen.has(t)){seen.add(t);o.push(t)}}
+  const s=shuffle(o);return {opts:s.map(t=>{const q=parseF(t);return mixH(q[0],q[1])}),ans:s.indexOf(c)}}
+// ---- stories (a − b) with a variable ----
+const STORY=[
+ (a,b,n)=>({q:`${n} has a ribbon ${mH(b)} yards long. ${n} needs ${mH(a)} yards in all. How many more yards (<i>r</i>) are needed?`,v:'r',u:'yards'}),
+ (a,b,n)=>({q:`A hiking trail is ${mH(a)} miles long. ${n} hiked ${mH(b)} miles before lunch. How many miles (<i>m</i>) are left?`,v:'m',u:'miles'}),
+ (a,b,n)=>({q:`A fish tank holds ${mH(a)} gallons. Right now it has ${mH(b)} gallons. How many gallons (<i>w</i>) will fill it to the top?`,v:'w',u:'gallons'}),
+ (a,b,n)=>({q:`A recipe needs ${mH(a)} cups of flour. ${n} already has ${mH(b)} cups in the bowl. How many more cups (<i>f</i>) are needed?`,v:'f',u:'cups'}),
+ (a,b,n)=>({q:`${n} has ${mH(a)} feet of red wire and ${mH(b)} feet of blue wire. How much more red wire (<i>r</i>) than blue?`,v:'r',u:'feet'})];
+function story(){const p=sub('2'),s=pick(STORY)(p.a,p.b,pick(NAMES));
+  return {...p,q:s.q,v:s.v,why:`Addition: ${mH(p.b)} + ${s.v} = ${mH(p.a)}. Subtraction: ${mH(p.a)} − ${mH(p.b)} = ${s.v}. `+whySub(p)}}
+function multi(){let t,L,N,g=0;do{g++;const fam=pick([[2,4,8],[2,4],[3,6],[2,3,6],[4,8],[5,10]]);t=[0,1,2].map(i=>{const d=pick(fam);return {w:rnd(1,i===2?2:3),n:rnd(1,d-1),d}});L=t.map(x=>x.d).reduce(lcm,1);
+    const v=t.map(x=>(x.w*x.d+x.n)*L/x.d);N=v[0]+v[1]-v[2]}while(g<200&&(N<=0||N%L===0||L>24));
+  const n=pick(NAMES),[a,b,c]=t,thing=pick([['quarts of orange juice','quarts of pineapple juice','quarts of seltzer','juice','seltzer'],['cups of oats','cups of flour','cups of sugar','oats and flour','sugar']]);
+  const S=(t[0].w*t[0].d+t[0].n)*L/t[0].d+(t[1].w*t[1].d+t[1].n)*L/t[1].d;
+  return {q:`${n} mixes ${mH(a)} ${thing[0]} and ${mH(b)} ${thing[1]}. Then ${n} adds ${mH(c)} ${thing[2]}. How much more ${thing[3]} than ${thing[4]} is there?`,N,L,
+    why:`Step 1 — add: ${mH(a)} + ${mH(b)} = ${mixH(S,L)}. Step 2 — subtract: ${mixH(S,L)} − ${mH(c)} = <b>${mixH(N,L)}</b>`,wrong:[[S+(c.w*c.d+c.n)*L/c.d,L],[S,L],[N+L,L]]}}
+function rest(){let q,s,p,r,L,g=0;do{g++;q=pick([2,3,4,5,6]);s=q*pick([2,3,4]);p=rnd(1,q-1);r=rnd(1,s-1);L=s}while(g<200&&(p*s/q+r>=s));
+  const used=p*s/q+r,N=L-used,flav=shuffle(['blueberry','banana nut','lemon','apple']),n=pick(['bakery trays','muffins','cupcakes']);
+  return {q:`At a bake sale, ${F(p,q)} of the ${n} are ${flav[0]} and ${F(r,s)} are ${flav[1]}. The rest are chocolate chip. What fraction are chocolate chip?`,N,L,
+    why:`1 whole = ${F(L,L)}. ${F(p,q)} = ${F(p*s/q,L)}. ${F(L,L)} − ${F(p*s/q,L)} − ${F(r,L)} = <b>${mixH(N,L)}</b>`,wrong:[[used,L],[q+s-p-r,q+s],[L-p-r,L],[N+1,L]]}}
+// ---- quiz-only types ----
+function eqQ(){const p=story(),A=mH(p.a),B=mH(p.b),v=`<i>${p.v}</i>`,add=Math.random()<.5;
+  const good=add?`${B} + ${v} = ${A}`:`${A} − ${B} = ${v}`,bad=shuffle([`${A} + ${B} = ${v}`,`${B} − ${A} = ${v}`,`${v} − ${B} = ${A}`,`${A} + ${v} = ${B}`]).slice(0,3),o=shuffle([good,...bad]);
+  return {p:`${p.q}<br><br>Which equation matches the story?`,opts:o,ans:o.indexOf(good),why:`The part you have + the missing part = the total: ${B} + ${v} = ${A}. Or total − part: ${A} − ${B} = ${v}.`}}
+function oopsQ(){let a,b,g=0;do{g++;const [d1,d2]=pick([[3,5],[3,4],[2,5],[4,5],[3,8],[5,6],[2,3]]);a={w:rnd(3,8),n:rnd(1,d1-1),d:d1};b={w:rnd(1,2),n:rnd(1,d2-1),d:d2}}while(g<50&&a.n===b.n);
+  const L=lcm(a.d,b.d),n=pick(NAMES),good="The bottoms changed but the tops didn't — he forgot to multiply the numerators too",o=shuffle([good,`${L} is not the LCD of ${a.d} and ${b.d}`,'He should have added instead of subtracting','He forgot to subtract the whole numbers']);
+  return {p:`${n} was solving ${mH(a)} − ${mH(b)}. ${n} found the LCD is ${L} and rewrote it as ${F(a.n,L,a.w)} − ${F(b.n,L,b.w)}. What mistake was made?`,opts:o,ans:o.indexOf(good),
+    why:`Multiply top AND bottom: ${F(a.n,a.d)} × ${F(L/a.d,L/a.d)} = ${F(a.n*L/a.d,L)} and ${F(b.n,b.d)} × ${F(L/b.d,L/b.d)} = ${F(b.n*L/b.d,L)}. Correct: <b>${F(a.n*L/a.d,L,a.w)} − ${F(b.n*L/b.d,L,b.w)}</b>`}}
+function estQ(){let a,b,g=0,big;do{g++;a={w:rnd(2,5),d:pick([2,4,8,3,6]),n:0};a.n=rnd(1,a.d-1);b={w:rnd(2,5),d:pick([2,4,8,3,6]),n:0};b.n=rnd(1,b.d-1);big=a.n*b.d+b.n*a.d-a.d*b.d}while(g<50&&big===0);
+  const W=a.w+b.w,n=pick(NAMES),more=big>0;const o1=`Yes — the fractions add up to less than 1, so the total is less than ${W+1}`,o2=`No — the fractions add up to more than 1, so the total is more than ${W+1}`;
+  const o=shuffle([o1,o2,'Yes — you only need to add the whole numbers','No — you should subtract instead of add']),L=lcm(a.d,b.d),S=(a.w*a.d+a.n)*L/a.d+(b.w*b.d+b.n)*L/b.d;
+  return {p:`${n} uses ${mH(a)} cups of strawberries and ${mH(b)} cups of blueberries. ${n} says this makes less than ${W+1} cups because ${a.w} + ${b.w} = ${W}. Is that correct?`,opts:o,ans:o.indexOf(more?o2:o1),
+    why:`${F(a.n,a.d)} + ${F(b.n,b.d)} is ${more?'more':'less'} than 1, so don't forget the fractions! The total is ${mixH(S,L)} cups.`}}
+const pie=(d,k)=>{const r=19,c=21;let s=`<svg width="42" height="42" viewBox="0 0 42 42" style="margin:2px">`;
+  for(let i=0;i<d;i++){const t0=2*Math.PI*i/d-Math.PI/2,t1=2*Math.PI*(i+1)/d-Math.PI/2,x0=(c+r*Math.cos(t0)).toFixed(2),y0=(c+r*Math.sin(t0)).toFixed(2),x1=(c+r*Math.cos(t1)).toFixed(2),y1=(c+r*Math.sin(t1)).toFixed(2);
+    s+=`<path d="M${c} ${c} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${i<k?'#7c5cff':'#fff'}" fill-opacity="${i<k?.55:1}" stroke="#2b2350" stroke-width="1.2"/>`}
+  return s+'</svg>'};
+const modelH=m=>Array.from({length:m.w},()=>pie(m.d,m.d)).join('')+pie(m.d,m.n);
+function modelQ(){const mk=()=>{const d=pick([2,3,4,6,8]);return {w:rnd(1,2),n:rnd(1,d-1),d}};let a,b;do{a=mk();b=mk()}while(a.d===b.d&&Math.random()<.7);
+  const L=lcm(a.d,b.d),A=(a.w*a.d+a.n)*L/a.d,B=(b.w*b.d+b.n)*L/b.d,N=A+B,un=((a.w*a.d+a.d-a.n)*L/a.d)+((b.w*b.d+b.d-b.n)*L/b.d);
+  return {p:`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px">${modelH(a)}<b style="font-size:22px;margin:0 6px">+</b>${modelH(b)}</div>What sum does the model show?`,
+    ...mcq(N,L,[[un,L],[N-L,L],[N+L,L],[(a.w+b.w)*(a.d+b.d)+a.n+b.n,a.d+b.d]]),why:`The first model is ${mH(a)} and the second is ${mH(b)}. ${mH(a)} + ${mH(b)} = <b>${mixH(N,L)}</b>`}}
+function equivQ(){let a,b,L,g=0;do{g++;const [d1,d2]=pick([[10,6],[4,6],[3,4],[6,8],[5,2],[10,4],[4,10],[8,6],[3,5]]);a={w:1,n:rnd(1,d1-1),d:d1};b={w:0,n:rnd(1,d2-1),d:d2};L=lcm(d1,d2)}while(g<50&&(a.d+a.n)*L/a.d<=b.n*L/b.d);
+  const A=(a.d+a.n)*L/a.d,B=b.n*L/b.d,e=(n1,d1,n2,d2)=>`${F(n1,d1)} − ${F(n2,d2)}`,good=e(A,L,B,L);
+  const cand=[e(a.d+a.n,L,b.n,L),e(a.d+a.n,a.d,b.n,a.d),e(L+a.n,L,b.n,L),e(A,L,b.n,L),e(A+L,L,B,L)];const seen=new Set([good]),o=[good];for(const c of cand)if(o.length<4&&!seen.has(c)){seen.add(c);o.push(c)}
+  const s=shuffle(o);return {p:`Which expression is equal to ${mH(a)} − ${mH(b)}?`,opts:s,ans:s.indexOf(good),
+    why:`Make an improper fraction: ${mH(a)} = ${F(a.d+a.n,a.d)}. LCD is ${L}: ${F(a.d+a.n,a.d)} = ${F(A,L)} and ${F(b.n,b.d)} = ${F(B,L)}. So it's <b>${good}</b>`}}
+// ---- level wiring ----
+function calcItem(L){const p=sub(L);return {q:`<span class="bigq">${mH(p.a)} − ${mH(p.b)} = ?</span>`,N:p.N,L:p.L,why:whySub(p),wrong:wrongVals(p),tag:'➖ Subtract'}}
+function storyItem(){const r=Math.random();if(r<.6){const p=story();return {q:p.q,N:p.N,L:p.L,why:p.why,wrong:wrongVals(p),tag:'📖 Story problem'}}
+  const p=r<.8?multi():rest();return {q:p.q,N:p.N,L:p.L,why:p.why,wrong:p.wrong,tag:'📖 Story problem'}}
+const item=L=>{const lv=L==='4'?pick(['1','2','3']):L;return lv==='3'?storyItem():calcItem(lv)};
+const QT={'1':[null,null,estQ,null,modelQ],'2':[null,null,oopsQ,null,equivQ],'3':[null,eqQ,null,estQ,modelQ],'4':[null,eqQ,oopsQ,equivQ,estQ]};
+const T=[
+ {n:"Story → Equation",e:"📖",c:"#7c5cff",html:`<ul class="facts"><li>Maya needs ${F(1,3,4)} cups. She has ${F(3,4,1)}. How much more (${KW("f")})?</li><li>${KW("Addition")} (adding on): ${F(3,4,1)} + f = ${F(1,3,4)}</li><li>${KW("Subtraction")} (difference): ${F(1,3,4)} − ${F(3,4,1)} = f</li><li>The letter is a ${KW("variable")} — it stands for the number you're looking for.</li></ul>`,t:"Part + missing part = total!"},
+ {n:"Common Denominator First",e:"🔍",c:"#2d9cdb",html:`<ul class="facts"><li>Find the ${KW("LCD")}: for 3 and 4 it's ${KW("12")}.</li><li>Multiply by a ${KW("fraction equal to 1")}: ${F(1,3)} × ${F(4,4)} = ${F(4,12)} and ${F(3,4)} × ${F(3,3)} = ${F(9,12)}</li><li>New problem: ${F(4,12,4)} − ${F(9,12,1)}</li></ul>`,t:"Multiply top AND bottom by the same number!"},
+ {n:"Strategy A: Borrow a Whole",e:"🧱",c:"#ff7a59",html:`<ul class="facts"><li>${F(4,12)} is less than ${F(9,12)}, so ${KW("borrow 1 whole")} (${F(12,12)}) from the 4.</li><li>${F(4,12,4)} = ${KW(F(16,12,3))}</li><li>Wholes: 3 − 1 = 2. Fractions: ${F(16,12)} − ${F(9,12)} = ${F(7,12)}</li><li>Answer: ${KW(F(7,12,2))}</li></ul>`,t:"Top fraction too small? Borrow a whole!"},
+ {n:"Strategy B: Improper Fractions",e:"🔄",c:"#1fb58f",html:`<ul class="facts"><li>Change both to ${KW("improper fractions")}: ${F(4,12,4)} = ${F(52,12)} and ${F(9,12,1)} = ${F(21,12)}</li><li>Subtract the tops: ${F(52,12)} − ${F(21,12)} = ${F(31,12)}</li><li>Change back: ${F(31,12)} = ${KW(F(7,12,2))}</li></ul>`,t:"No borrowing needed!"},
+ {n:"Strategy C: Negative Fraction",e:"🧮",c:"#d4a017",html:`<ul class="facts"><li>Subtract ${KW("wholes")}: 4 − 1 = 3</li><li>Subtract ${KW("fractions")}: ${F(4,12)} − ${F(9,12)} = ${KW("−"+F(5,12))}</li><li>Combine: 3 − ${F(5,12)} = ${KW(F(7,12,2))}</li></ul>`,t:"All three strategies give the same answer!"},
+ {n:"Spot the Mistake",e:"🕵️",c:"#ff4f8b",html:`<ul class="facts"><li>Jordan rewrote ${F(1,3,4)} − ${F(3,5,1)} as ${F(1,15,4)} − ${F(3,15,1)}. ❌</li><li>He changed the ${KW("bottoms")} but not the ${KW("tops")}!</li><li>✅ ${F(1,3)} = ${F(5,15)} and ${F(3,5)} = ${F(9,15)} → ${KW(F(5,15,4)+" − "+F(9,15,1))}</li></ul>`,t:"Whatever you do to the bottom, do to the top!"},
+ {n:"Estimate to Check",e:"🎯",c:"#7c5cff",html:`<ul class="facts"><li>Eli says ${F(1,4,3)} + ${F(7,8,4)} is less than 8 because 3 + 4 = 7.</li><li>But ${F(1,4)} + ${F(7,8)} is ${KW("more than 1")}! So the total is ${KW("more than 8")}: ${F(1,8,8)}.</li><li>${F(1,4,5)} + ${F(7,8,3)} ≈ 5 + 4 = ${KW("about 9")} (${F(7,8)} is close to 1).</li></ul>`,t:"Don't forget the fractions when you estimate!"},
+ {n:"Models & What's Left",e:"🥧",c:"#2d9cdb",html:`<ul class="facts"><li>${pie(4,4)}${pie(4,1)} = ${F(1,4,1)} (count ${KW("full circles")}, then shaded parts).</li><li>${KW("What's left")} of a whole? Start with 1 = ${F(10,10)}.</li><li>${F(2,5)} blueberry + ${F(3,10)} banana = ${F(7,10)}. Left: ${F(10,10)} − ${F(7,10)} = ${KW(F(3,10))}</li></ul>`,t:"1 whole = 10/10 = 12/12 = any n/n!"}
+];
+const V=[["Variable","A letter that stands for a number you don't know yet, like r or m."],["Equation","A number sentence with an equals sign, like 2 3/5 + r = 5 1/2."],["Least common denominator (LCD)","The smallest number both bottom numbers go into evenly."],["Borrow (regroup)","Take 1 whole and turn it into a fraction, like 4 4/12 = 3 16/12."],["Difference","The answer to a subtraction problem — how much more or how much is left."],["Estimate","A close guess using friendly numbers to check your answer."]];
+const LV=[['1','⭐ Borrow a Whole','like 3 1/4 − 1 3/4'],['2','⭐⭐ Different Bottoms','like 4 1/3 − 1 3/4'],['3','⭐⭐⭐ Story Problems','write it, then solve'],['4','🔀 Mix It Up','all of them']];
+makeGuide({id:"subtracting-mixed-numbers",prefix:"smn",color:"#ff7a59",h1:`Subtracting <span style="color:#ff7a59">Mixed Numbers</span> ➖`,sub:"Borrow a whole, write story equations, and spot the mistakes!",
+  intro:"Read the cards, then try the <b>Practice Sheet</b> — new problems every time! 🚀",
+  cards:T,vocab:V,levels:LV,
+  practice:{tip:"✏️ Type your answer, then tap <b>Check My Answers</b>. Mixed numbers need a space, like <b>2 7/12</b>. Improper fractions like <b>31/12</b> count too!",
+    rows:L=>{const seen=new Set(),out=[];let g=0;while(out.length<12&&g++<300){const p=item(L);if(seen.has(p.q))continue;seen.add(p.q);
+      out.push({q:p.q,placeholder:'like 2 7/12',check:v=>sameVal(v,p.N,p.L),answer:mixTxt(p.N,p.L),why:p.why})}return out}},
+  flash:L=>Array.from({length:12},()=>{const p=item(L);return {tag:p.tag,q:p.q.replace(' = ?',''),a:mixH(p.N,p.L),x:p.why}}),
+  quiz:L=>{const types=QT[L];return Array.from({length:10},(_,i)=>{const f=types[i%5];if(f)return f();const p=item(L);return {p:p.q,...mcq(p.N,p.L,p.wrong),why:p.why}})},
+  match:()=>{const out=[],seen=new Set();let g=0;while(out.length<6&&g++<300){const p=sub('1');const k=mixTxt(p.N,p.L);if(seen.has(k))continue;seen.add(k);out.push([`${mH(p.a)} − ${mH(p.b)}`,mixH(p.N,p.L)])}return out},
+  matchPrompt:"Tap a problem, then tap its answer!",superstar:"WOW! Subtraction superstar! 🏆"});
 })();
 
 /* =====================================================================
